@@ -1,0 +1,52 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: '3.32.8'
+
+jobs:
+  build_android_appbundle:
+    name: Build Android App Bundle (release)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # NOTA: android/app/build.gradle.kts todavía firma el build type "release"
+      # con las claves de debug (no hay signingConfig de producción configurado
+      # aún). El .aab generado aquí NO es válido para subir a Play Store; sirve
+      # para validar que la build de release compila. La firma real se resuelve
+      # en la fase de publicación.
+      - name: Build Android App Bundle (release)
+        run: flutter build appbundle --release
+
+      - name: Upload App Bundle artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-aab-${{ github.ref_name }}
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
