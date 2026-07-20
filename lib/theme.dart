@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Paleta y estilos calcados de `Party Card Game.dc.html`
-/// (cardStyle: 'punchy', accentPalette por defecto).
+/// Paleta y estilos calcados de `legacy/Party Card Game.dc.html`
+/// (cardStyle: 'punchy', accentPalette por defecto; ver legacy/README.md).
 class PcgColors {
   PcgColors._();
 
