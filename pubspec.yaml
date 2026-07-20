@@ -37,6 +37,8 @@ dependencies:
   shared_preferences: ^2.5.3
   google_fonts: ^6.2.1
   image_picker: ^1.1.2
+  supabase_flutter: ^2.16.0
+  flutter_secure_storage: ^10.3.1
 
 dev_dependencies:
   flutter_test:
@@ -48,6 +50,10 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^5.0.0
+
+  # Genera la splash screen nativa (legacy + Android 12+) a partir de la
+  # config `flutter_native_splash:` de más abajo. Ver lib/theme.dart (PcgColors).
+  flutter_native_splash: ^2.4.8
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
@@ -88,3 +94,32 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+# Config de flutter_native_splash (dev_dependency de arriba). Colores tomados
+# de PcgColors en lib/theme.dart: "cream" es el fondo real que ve el usuario
+# en pantallas de ancho de teléfono (PhoneFrame es full-width por debajo de
+# 480dp), así la splash no da un salto de color al entrar a la app.
+#
+# PENDIENTE: no hay todavía un ícono de marca propio en el repo (los mipmap
+# ic_launcher.png / web/icons/*.png actuales son el logo genérico de
+# Flutter). En cuanto tengas el logo real, guárdalo en
+# assets/branding/splash_icon.png, descomenta las líneas `image:` de abajo y
+# vuelve a correr `dart run flutter_native_splash:create`.
+#
+# Nota: la splash nativa de Android solo admite imagen + color de fondo, no
+# puede renderizar texto con las fuentes Poppins/Fredoka de la app — si se
+# quiere texto en la splash, debe venir ya dibujado dentro de esa imagen PNG.
+flutter_native_splash:
+  # Fondo para Android <12 (splash "legacy").
+  color: "FFF4E0"
+  # image: assets/branding/splash_icon.png
+
+  android_12:
+    # Fondo para Android 12+ (icono central sobre windowSplashScreenBackground).
+    color: "FFF4E0"
+    # image: assets/branding/splash_icon.png
+
+  # Alcance: solo Android, como se pidió. No se toca iOS ni Web.
+  android: true
+  ios: false
+  web: false

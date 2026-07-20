@@ -24,6 +24,18 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- Deep link de confirmación de email / recuperación de contraseña de
+                 Supabase Auth. Ver lib/main.dart (Supabase.initialize) y
+                 AuthService. android:exported ya está declarado arriba a nivel de
+                 <activity> (="true"): no existe un android:exported por
+                 <intent-filter>, todos los intent-filter de una misma activity
+                 comparten el exported de la activity. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="io.supabase.flutter" android:host="login-callback"/>
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

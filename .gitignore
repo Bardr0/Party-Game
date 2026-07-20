@@ -1,6 +1,12 @@
 # Claude Code local settings (personal, not shared via VCS)
 .claude/settings.local.json
 
+# Environment variables / secrets (never commit real values; see .env.example)
+.env
+.env.*
+!.env.example
+*.env.local
+
 # Miscellaneous
 *.class
 *.log
