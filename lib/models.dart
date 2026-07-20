@@ -1,0 +1,249 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+enum CardType { general, players }
+
+enum CardMode { nunca, probable }
+
+enum GameMode { normal, breakMode }
+
+CardType cardTypeFromString(String? value) => value == 'players' ? CardType.players : CardType.general;
+
+CardMode cardModeFromString(String? value) => value == 'probable' ? CardMode.probable : CardMode.nunca;
+
+class Player {
+  Player({required this.id, required this.name});
+
+  final String id;
+  final String name;
+
+  factory Player.fromJson(Map<String, dynamic> json) {
+    return Player(id: json['id'] as String? ?? '', name: json['name'] as String? ?? '');
+  }
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name};
+}
+
+class PackCard {
+  PackCard({
+    required this.id,
+    required this.text,
+    this.type = CardType.general,
+    this.mode = CardMode.nunca,
+    this.slots = 2,
+    this.active = true,
+    this.isDefault = false,
+    this.isRuleCancellation = false,
+    this.cancelsCardId,
+  });
+
+  final String id;
+  final String text;
+  final CardType type;
+  final CardMode mode;
+  final int slots;
+  final bool active;
+  final bool isDefault;
+
+  /// Carta de anulación de una regla (colecciones con [CollectionPack.ruleMechanic]):
+  /// nunca sale por azar, solo se fuerza cuando toca anular la regla activa.
+  final bool isRuleCancellation;
+
+  /// Id de la carta de regla que esta carta anula, si [isRuleCancellation] es true.
+  final String? cancelsCardId;
+
+  PackCard copyWith({bool? active}) {
+    return PackCard(
+      id: id,
+      text: text,
+      type: type,
+      mode: mode,
+      slots: slots,
+      active: active ?? this.active,
+      isDefault: isDefault,
+      isRuleCancellation: isRuleCancellation,
+      cancelsCardId: cancelsCardId,
+    );
+  }
+
+  factory PackCard.fromJson(Map<String, dynamic> json) {
+    return PackCard(
+      id: json['id'] as String? ?? '',
+      text: json['text'] as String? ?? '',
+      type: cardTypeFromString(json['type'] as String?),
+      mode: cardModeFromString(json['mode'] as String?),
+      slots: json['slots'] as int? ?? 2,
+      active: json['active'] as bool? ?? true,
+      isDefault: json['isDefault'] as bool? ?? false,
+      isRuleCancellation: json['isRuleCancellation'] as bool? ?? false,
+      cancelsCardId: json['cancelsCardId'] as String?,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'text': text,
+        'type': type == CardType.players ? 'players' : 'general',
+        'mode': mode == CardMode.probable ? 'probable' : 'nunca',
+        'slots': slots,
+        'active': active,
+        'isDefault': isDefault,
+        'isRuleCancellation': isRuleCancellation,
+        'cancelsCardId': cancelsCardId,
+      };
+}
+
+class CollectionPack {
+  CollectionPack({
+    required this.id,
+    required this.name,
+    required this.description,
+    this.coverImageBytes,
+    required this.selected,
+    required this.breakSelected,
+    required this.isDefault,
+    required this.cards,
+    this.ruleMechanic = false,
+  });
+
+  final String id;
+  final String name;
+  final String description;
+  final Uint8List? coverImageBytes;
+  final bool selected;
+
+  /// Controlado por el botón de break (independiente del check). Determina
+  /// si la colección pertenece al menú Break (true) o al menú Activas (false).
+  final bool breakSelected;
+  final bool isDefault;
+  final List<PackCard> cards;
+
+  /// Colecciones de reglas: al salir una carta de regla, queda "en pie" y
+  /// bloquea a las demás cartas de regla de esta colección hasta que sale su
+  /// carta de anulación correspondiente.
+  final bool ruleMechanic;
+
+  CollectionPack copyWith({
+    String? name,
+    String? description,
+    Uint8List? coverImageBytes,
+    bool? selected,
+    bool? breakSelected,
+    List<PackCard>? cards,
+  }) {
+    return CollectionPack(
+      id: id,
+      name: name ?? this.name,
+      description: description ?? this.description,
+      coverImageBytes: coverImageBytes ?? this.coverImageBytes,
+      selected: selected ?? this.selected,
+      breakSelected: breakSelected ?? this.breakSelected,
+      isDefault: isDefault,
+      cards: cards ?? this.cards,
+      ruleMechanic: ruleMechanic,
+    );
+  }
+
+  factory CollectionPack.fromJson(Map<String, dynamic> json) {
+    final coverBase64 = json['coverImage'] as String?;
+    return CollectionPack(
+      id: json['id'] as String? ?? '',
+      name: json['name'] as String? ?? '',
+      description: json['description'] as String? ?? '',
+      coverImageBytes: coverBase64 != null && coverBase64.isNotEmpty ? base64Decode(coverBase64) : null,
+      selected: json['selected'] as bool? ?? true,
+      breakSelected: json['breakSelected'] as bool? ?? false,
+      isDefault: json['isDefault'] as bool? ?? false,
+      cards: (json['cards'] as List<dynamic>? ?? const [])
+          .whereType<Map<String, dynamic>>()
+          .map(PackCard.fromJson)
+          .toList(),
+      ruleMechanic: json['ruleMechanic'] as bool? ?? false,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'description': description,
+        'coverImage': coverImageBytes != null ? base64Encode(coverImageBytes!) : null,
+        'selected': selected,
+        'breakSelected': breakSelected,
+        'isDefault': isDefault,
+        'cards': cards.map((card) => card.toJson()).toList(),
+        'ruleMechanic': ruleMechanic,
+      };
+}
+
+/// Carta ya resuelta dentro del mazo de una partida en curso.
+class QueuedCard {
+  QueuedCard({
+    required this.packId,
+    required this.packName,
+    required this.cardId,
+    required this.text,
+    required this.type,
+    required this.mode,
+    required this.slots,
+    this.isRuleCancellation = false,
+  });
+
+  final String packId;
+  final String packName;
+  final String cardId;
+  final String text;
+  final CardType type;
+  final CardMode mode;
+  final int slots;
+  final bool isRuleCancellation;
+
+  Map<String, dynamic> toJson() => {
+        'packId': packId,
+        'packName': packName,
+        'cardId': cardId,
+        'text': text,
+        'type': type == CardType.players ? 'players' : 'general',
+        'mode': mode == CardMode.probable ? 'probable' : 'nunca',
+        'slots': slots,
+        'isRuleCancellation': isRuleCancellation,
+      };
+
+  factory QueuedCard.fromJson(Map<String, dynamic> json) {
+    return QueuedCard(
+      packId: json['packId'] as String? ?? '',
+      packName: json['packName'] as String? ?? '',
+      cardId: json['cardId'] as String? ?? '',
+      text: json['text'] as String? ?? '',
+      type: cardTypeFromString(json['type'] as String?),
+      mode: cardModeFromString(json['mode'] as String?),
+      slots: json['slots'] as int? ?? 2,
+      isRuleCancellation: json['isRuleCancellation'] as bool? ?? false,
+    );
+  }
+}
+
+/// Snapshot de una partida (normal o break) para poder retomarla tal cual al
+/// alternar de modo, igual que `captureGameState`/`restoreGameState` en el JS.
+class GameStateSnapshot {
+  GameStateSnapshot({
+    required this.deck,
+    required this.currentCard,
+    required this.currentText,
+    required this.currentNames,
+    required this.recentPlayerIds,
+    this.activeRule,
+    this.drawsSinceRuleActivated = 0,
+  });
+
+  final List<QueuedCard> deck;
+  final QueuedCard? currentCard;
+  final String currentText;
+  final List<String> currentNames;
+  final List<String> recentPlayerIds;
+
+  /// Regla en pie (colecciones con [CollectionPack.ruleMechanic]) y cuántas
+  /// cartas han salido desde que se activó, para saber cuándo forzar su
+  /// carta de anulación.
+  final QueuedCard? activeRule;
+  final int drawsSinceRuleActivated;
+}
