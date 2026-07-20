@@ -1,4 +1,4 @@
-package com.example.party_card_game
+package com.BardroDev.partycardgame
 
 import io.flutter.embedding.android.FlutterActivity
 
