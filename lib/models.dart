@@ -104,6 +104,10 @@ class CollectionPack {
     required this.isDefault,
     required this.cards,
     this.ruleMechanic = false,
+    this.marketplaceCollectionId,
+    this.categoryId,
+    this.language = 'es',
+    this.ratingAvg,
   });
 
   final String id;
@@ -123,6 +127,36 @@ class CollectionPack {
   /// carta de anulación correspondiente.
   final bool ruleMechanic;
 
+  /// Id de la fila en `marketplace_collections` si esta colección se
+  /// descargó del marketplace (ver `GameShell._addDownloadedPack`); `null`
+  /// para colecciones de fábrica o creadas localmente por el propio usuario.
+  /// Se usa para saber a qué colecciones ofrecer calificar al terminar una
+  /// partida (ver `GameShell._maybePromptRatings`).
+  final String? marketplaceCollectionId;
+
+  /// Id de `categories` (mismo catálogo fijo que usa el marketplace) para
+  /// poder filtrar las colecciones instaladas por categoría en
+  /// `CollectionsScreen`. `null` = sin categoría (colecciones creadas por el
+  /// usuario, y REGLAS, que no encajan en ninguna categoría del catálogo).
+  /// Las de fábrica reciben un valor por defecto (ver
+  /// `GameShell._defaultCategoryIdFor`); las descargadas del marketplace
+  /// heredan la categoría real de `marketplace_collections.category_id`.
+  final int? categoryId;
+
+  /// Código de idioma ('es'/'en', mismo dominio que
+  /// `marketplace_collections.language`). Todas las colecciones locales
+  /// (fábrica y creadas por el usuario) son 'es' por defecto; las
+  /// descargadas del marketplace heredan el idioma real de la fila remota.
+  final String language;
+
+  /// `rating_avg` de `marketplace_collections` al momento de la descarga,
+  /// solo para colecciones con [marketplaceCollectionId] no nulo — dato
+  /// puramente informativo (ver punto 3: no hay "más descargado"/"mejor
+  /// puntuado" como filtro local, esos criterios no tienen sentido fuera del
+  /// marketplace remoto). `null` para colecciones de fábrica o creadas
+  /// localmente.
+  final double? ratingAvg;
+
   CollectionPack copyWith({
     String? name,
     String? description,
@@ -130,6 +164,7 @@ class CollectionPack {
     bool? selected,
     bool? breakSelected,
     List<PackCard>? cards,
+    int? categoryId,
   }) {
     return CollectionPack(
       id: id,
@@ -141,6 +176,10 @@ class CollectionPack {
       isDefault: isDefault,
       cards: cards ?? this.cards,
       ruleMechanic: ruleMechanic,
+      marketplaceCollectionId: marketplaceCollectionId,
+      categoryId: categoryId ?? this.categoryId,
+      language: language,
+      ratingAvg: ratingAvg,
     );
   }
 
@@ -159,6 +198,10 @@ class CollectionPack {
           .map(PackCard.fromJson)
           .toList(),
       ruleMechanic: json['ruleMechanic'] as bool? ?? false,
+      marketplaceCollectionId: json['marketplaceCollectionId'] as String?,
+      categoryId: json['categoryId'] as int?,
+      language: json['language'] as String? ?? 'es',
+      ratingAvg: (json['ratingAvg'] as num?)?.toDouble(),
     );
   }
 
@@ -172,6 +215,10 @@ class CollectionPack {
         'isDefault': isDefault,
         'cards': cards.map((card) => card.toJson()).toList(),
         'ruleMechanic': ruleMechanic,
+        'marketplaceCollectionId': marketplaceCollectionId,
+        'categoryId': categoryId,
+        'language': language,
+        'ratingAvg': ratingAvg,
       };
 }
 

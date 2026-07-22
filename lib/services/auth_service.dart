@@ -1,5 +1,10 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+/// Deep link configurado en AndroidManifest.xml (intent-filter) e
+/// Info.plist (CFBundleURLTypes) para recibir de vuelta a la app tanto la
+/// confirmación de registro como el reset de contraseña.
+const String supabaseAuthRedirectUrl = 'io.supabase.flutter://login-callback/';
+
 /// Capa fina sobre Supabase Auth. Todavía no está conectada a ninguna
 /// pantalla ni a `GameShell` — solo expone las operaciones de autenticación
 /// para que las use el flujo de UI que se construya después.
@@ -41,7 +46,18 @@ class AuthService {
     return _client.auth.signOut();
   }
 
+  /// Envía el correo de recuperación. Por diseño de Supabase, esto no revela
+  /// si la cuenta existe o no (siempre "éxito" desde la perspectiva del
+  /// llamador) — la UI no debe agregar ninguna distinción propia sobre eso.
   Future<void> resetPasswordForEmail(String email) {
-    return _client.auth.resetPasswordForEmail(email);
+    return _client.auth.resetPasswordForEmail(email, redirectTo: supabaseAuthRedirectUrl);
+  }
+
+  /// Actualiza la contraseña del usuario actualmente autenticado. Se usa
+  /// tras procesar el deep link de recuperación (evento
+  /// `AuthChangeEvent.passwordRecovery`), momento en el que Supabase ya deja
+  /// una sesión temporal activa para poder llamar esto.
+  Future<UserResponse> updatePassword(String newPassword) {
+    return _client.auth.updateUser(UserAttributes(password: newPassword));
   }
 }

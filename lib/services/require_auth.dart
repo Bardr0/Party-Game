@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../screens/auth/login_screen.dart';
@@ -14,22 +16,27 @@ bool _defaultHasActiveSession() => AuthService().currentSession != null;
 ///
 /// El resto de la app (jugadores, colecciones de fábrica, partida local)
 /// sigue funcionando sin login: esta función solo se llama desde los puntos
-/// puntuales que sí lo exigen (se conecta en la Fase 5, todavía no está
-/// enganchada a ninguna pantalla).
+/// puntuales que sí lo exigen.
 ///
 /// Si ya hay sesión activa, ejecuta [onAuthenticated] de inmediato. Si no,
 /// navega a [LoginScreen]; si el login resulta exitoso (`pop(true)`),
 /// ejecuta [onAuthenticated]; si el usuario cancela (`pop(false)` o back,
 /// que hace `pop(null)`), no hace nada.
+///
+/// [onAuthenticated] puede ser async (`FutureOr<void> Function()`, no
+/// `VoidCallback`) y se espera con `await` antes de que este método termine
+/// — necesario para poder encadenar varias llamadas secuenciales a
+/// `requireAuth` (ver `GameShell._maybePromptRatings`, que califica varias
+/// colecciones una tras otra).
 Future<void> requireAuth(
   BuildContext context,
-  VoidCallback onAuthenticated, {
+  FutureOr<void> Function() onAuthenticated, {
   SessionChecker? hasActiveSession,
 }) async {
   final checkSession = hasActiveSession ?? _defaultHasActiveSession;
 
   if (checkSession()) {
-    onAuthenticated();
+    await onAuthenticated();
     return;
   }
 
@@ -39,6 +46,6 @@ Future<void> requireAuth(
 
   if (!context.mounted) return;
   if (loggedIn == true) {
-    onAuthenticated();
+    await onAuthenticated();
   }
 }

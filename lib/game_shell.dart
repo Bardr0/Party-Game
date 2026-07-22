@@ -15,7 +15,12 @@ import 'screens/pack_detail_screen.dart';
 import 'screens/players_screen.dart';
 import 'screens/play_screen.dart';
 import 'screens/setup_screen.dart';
+import 'services/marketplace_error_messages.dart';
+import 'services/marketplace_service.dart';
+import 'services/rating_service.dart';
+import 'services/require_auth.dart';
 import 'theme.dart';
+import 'widgets/rating_dialog.dart';
 
 enum AppScreen { players, collections, packDetail, newCard, newPack, setup, play }
 
@@ -29,7 +34,13 @@ class _PackBag {
 /// del prototipo HTML): pantalla activa, jugadores, colecciones, partida en
 /// curso y snapshots de normal/break.
 class GameShell extends StatefulWidget {
-  const GameShell({super.key});
+  const GameShell({super.key, this.ratingService});
+
+  /// Inyectable para tests; en la app real usa el `RatingService()` por
+  /// defecto (evita construirlo antes de tiempo — ver
+  /// `_GameShellState._ratingService` — para no tocar `Supabase.instance`
+  /// en tests que no inicializan Supabase).
+  final RatingService? ratingService;
 
   @override
   State<GameShell> createState() => _GameShellState();
@@ -39,6 +50,7 @@ class _GameShellState extends State<GameShell> {
   static const _storageKey = 'pcg_flutter_state_v2';
   static const _ruleCancellationThreshold = 40;
   final math.Random _random = math.Random();
+  late final RatingService _ratingService = widget.ratingService ?? RatingService();
 
   bool _loaded = false;
   AppScreen _screen = AppScreen.players;
@@ -61,6 +73,13 @@ class _GameShellState extends State<GameShell> {
   QueuedCard? _activeRule;
   int _drawsSinceRuleActivated = 0;
 
+  /// Ids de packs de los que salió al menos una carta durante la partida en
+  /// curso (normal + break combinados, ya que alternar entre modos es la
+  /// misma "partida"). Se usa al terminar para saber a qué colecciones
+  /// descargadas del marketplace ofrecer calificar (ver
+  /// [_maybePromptRatings]). Se reinicia en cada [_startGame].
+  final Set<String> _packIdsSeenThisSession = {};
+
   @override
   void initState() {
     super.initState();
@@ -72,6 +91,7 @@ class _GameShellState extends State<GameShell> {
     final raw = prefs.getString(_storageKey);
     var loadedFromStorage = false;
     var breakDefaultsMigrated = false;
+    var categoriesMigrated = false;
 
     if (raw != null) {
       try {
@@ -87,6 +107,7 @@ class _GameShellState extends State<GameShell> {
               .toList();
           loadedFromStorage = _packs.isNotEmpty;
           breakDefaultsMigrated = decoded['breakDefaultsMigrated'] as bool? ?? false;
+          categoriesMigrated = decoded['categoriesMigrated'] as bool? ?? false;
         }
       } catch (_) {
         // Estado corrupto: se ignora y se recarga desde las colecciones por defecto.
@@ -107,6 +128,18 @@ class _GameShellState extends State<GameShell> {
         _packs = _packs
             .map((p) => p.isDefault && _defaultBreakSelected(p.name) && !p.breakSelected
                 ? p.copyWith(breakSelected: true)
+                : p)
+            .toList();
+      }
+      if (!categoriesMigrated) {
+        // Migración: asigna la categoría por defecto a colecciones de
+        // fábrica guardadas antes de que existiera `categoryId` (las
+        // colecciones descargadas del marketplace y las creadas por el
+        // usuario no se tocan acá: las primeras ya traen su categoría real
+        // desde el servidor, las segundas no tienen un mapeo por nombre).
+        _packs = _packs
+            .map((p) => p.isDefault && p.categoryId == null
+                ? p.copyWith(categoryId: _defaultCategoryIdFor(p.name))
                 : p)
             .toList();
       }
@@ -143,6 +176,7 @@ class _GameShellState extends State<GameShell> {
           breakSelected: _defaultBreakSelected(name),
           isDefault: true,
           cards: cards,
+          categoryId: _defaultCategoryIdFor(name),
         ));
       }
     }
@@ -194,6 +228,25 @@ class _GameShellState extends State<GameShell> {
     return breakByDefault.contains(name.toUpperCase());
   }
 
+  /// Categoría por defecto para las colecciones de fábrica, usando el mismo
+  /// catálogo fijo de `categories` que el marketplace (ids confirmados
+  /// contra la tabla real vía `supabase db query --linked`: 1=fiesta_bebida,
+  /// 2=reto, 3=pregunta_votacion, 4=romantico_parejas, 5=humor,
+  /// 6=confesiones, 7=entre_jugadores). REGLAS y las colecciones creadas por
+  /// el usuario quedan sin categoría (`null`): no hay un mapeo razonable por
+  /// nombre para ellas.
+  int? _defaultCategoryIdFor(String name) {
+    const defaultCategoryIdByName = {
+      '¿CUAL DE MIS AMIGO?': 3, // pregunta_votacion
+      'YO NUNCA NUNCA': 1, // fiesta_bebida
+      'RETOS': 2, // reto
+      'RITMO A GO GO': 7, // entre_jugadores
+      'DEBATIENDO': 3, // pregunta_votacion
+      'CHISMOSEO': 6, // confesiones
+    };
+    return defaultCategoryIdByName[name.toUpperCase()];
+  }
+
   List<CollectionPack> _seedPacks() {
     CollectionPack pack(String id, String name, String description, bool breakSelected, List<String> cards) {
       return CollectionPack(
@@ -204,6 +257,7 @@ class _GameShellState extends State<GameShell> {
         breakSelected: breakSelected,
         isDefault: true,
         cards: cards.map((text) => PackCard(id: _uid(), text: text, isDefault: true)).toList(),
+        categoryId: _defaultCategoryIdFor(name),
       );
     }
 
@@ -302,6 +356,7 @@ class _GameShellState extends State<GameShell> {
         'players': _players.map((p) => p.toJson()).toList(),
         'packs': _packs.map((p) => p.toJson()).toList(),
         'breakDefaultsMigrated': true,
+        'categoriesMigrated': true,
       };
 
   Future<void> _persist() async {
@@ -394,6 +449,60 @@ class _GameShellState extends State<GameShell> {
       _packs = [..._packs, pack];
       _activePackId = pack.id;
       _screen = AppScreen.packDetail;
+    });
+    unawaited(_persist());
+  }
+
+  /// Convierte una colección descargada del marketplace
+  /// ([MarketplaceCollectionDetail], con ids de servidor) al modelo local
+  /// (`CollectionPack`/`PackCard`, con ids locales generados por [_uid]) y la
+  /// agrega al estado, igual que [_createPack]. Los ids de servidor NUNCA se
+  /// reusan localmente (podrían chocar con ids ya generados acá), así que se
+  /// remapea `cancelsCardId` a través de [_uid] nuevos, igual que se hizo al
+  /// revés en `MarketplaceService.publishCollection`.
+  void _addDownloadedPack(MarketplaceCollectionDetail detail, Uint8List? coverImageBytes) {
+    final serverToLocalCardId = <String, String>{
+      for (final card in detail.cards) card.id: _uid(),
+    };
+
+    final cards = detail.cards.map((card) {
+      return PackCard(
+        id: serverToLocalCardId[card.id]!,
+        text: card.text,
+        type: cardTypeFromString(card.type),
+        mode: cardModeFromString(card.mode),
+        slots: card.slots,
+        active: true,
+        isDefault: false,
+        isRuleCancellation: card.isRuleCancellation,
+        cancelsCardId: card.cancelsCardId != null ? serverToLocalCardId[card.cancelsCardId] : null,
+      );
+    }).toList();
+
+    final pack = CollectionPack(
+      id: _uid(),
+      name: detail.name,
+      description: detail.description,
+      coverImageBytes: coverImageBytes,
+      selected: true,
+      breakSelected: false,
+      isDefault: false,
+      cards: cards,
+      // Vincula la colección local con su fila remota, para poder ofrecer
+      // calificarla al terminar una partida que la haya usado (ver
+      // _maybePromptRatings) — las de fábrica/creadas localmente no tienen esto.
+      marketplaceCollectionId: detail.id,
+      // Categoría/idioma/rating reales de la fila remota, para que el
+      // filtro de CollectionsScreen y el badge informativo de rating
+      // funcionen también sobre colecciones descargadas.
+      categoryId: detail.categoryId,
+      language: detail.language,
+      ratingAvg: detail.ratingAvg,
+    );
+
+    setState(() {
+      _packs = [..._packs, pack];
+      _screen = AppScreen.collections;
     });
     unawaited(_persist());
   }
@@ -697,6 +806,10 @@ class _GameShellState extends State<GameShell> {
       _currentCard = result.card;
       _currentText = resolved.text;
       _currentNames = resolved.names;
+      // Partida nueva: reinicia el registro de qué colecciones participaron.
+      _packIdsSeenThisSession
+        ..clear()
+        ..add(result.card!.packId);
     });
   }
 
@@ -723,6 +836,7 @@ class _GameShellState extends State<GameShell> {
       _currentCard = result.card;
       _currentText = resolved.text;
       _currentNames = resolved.names;
+      _packIdsSeenThisSession.add(result.card!.packId);
     });
   }
 
@@ -747,6 +861,7 @@ class _GameShellState extends State<GameShell> {
       _currentCard = result.card;
       _currentText = resolved.text;
       _currentNames = resolved.names;
+      _packIdsSeenThisSession.add(result.card!.packId);
     });
   }
 
@@ -768,6 +883,7 @@ class _GameShellState extends State<GameShell> {
     );
     if (result.card == null) {
       setState(() => _screen = AppScreen.collections);
+      unawaited(_maybePromptRatings());
       return;
     }
     final resolved = _resolveCard(result.card!);
@@ -778,10 +894,62 @@ class _GameShellState extends State<GameShell> {
       _currentCard = result.card;
       _currentText = resolved.text;
       _currentNames = resolved.names;
+      _packIdsSeenThisSession.add(result.card!.packId);
     });
   }
 
-  void _endGame() => setState(() => _screen = AppScreen.collections);
+  void _endGame() {
+    setState(() => _screen = AppScreen.collections);
+    unawaited(_maybePromptRatings());
+  }
+
+  /// Al terminar una partida (mazo agotado o "Salir"), ofrece calificar —una
+  /// colección a la vez, secuencialmente— cualquier colección descargada del
+  /// marketplace (`marketplaceCollectionId != null`) que haya participado.
+  /// Las de fábrica y las creadas localmente no tienen ese id, así que nunca
+  /// se les ofrece calificar.
+  Future<void> _maybePromptRatings() async {
+    final packsToRate = _packs
+        .where((p) => _packIdsSeenThisSession.contains(p.id) && p.marketplaceCollectionId != null)
+        .toList();
+    _packIdsSeenThisSession.clear();
+
+    for (final pack in packsToRate) {
+      if (!mounted) return;
+      final result = await showRatingDialog(context, collectionName: pack.name);
+      if (result == null) continue; // "Ahora no" o cerrado sin elegir.
+
+      if (!mounted) return;
+      await _submitRating(pack.marketplaceCollectionId!, result);
+    }
+  }
+
+  Future<void> _submitRating(String collectionId, RatingResult result) async {
+    await requireAuth(context, () async {
+      try {
+        await _ratingService.upsertRating(
+          collectionId: collectionId,
+          score: result.score,
+          review: result.review,
+        );
+      } catch (error) {
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: const Text('No se pudo enviar tu calificación'),
+            content: Text(friendlyMarketplaceError(error)),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('Cerrar'),
+              ),
+            ],
+          ),
+        );
+      }
+    });
+  }
 
   CollectionPack? _findPack(String? id) {
     if (id == null) return null;
@@ -820,6 +988,7 @@ class _GameShellState extends State<GameShell> {
           onDeletePack: _deletePack,
           onNewPack: _openNewPackForm,
           onStartGame: _goSetup,
+          onDownloadPack: _addDownloadedPack,
         );
         break;
 
@@ -835,6 +1004,7 @@ class _GameShellState extends State<GameShell> {
             onDeletePack: _deletePack,
             onNewPack: _openNewPackForm,
             onStartGame: _goSetup,
+            onDownloadPack: _addDownloadedPack,
           );
         } else {
           content = PackDetailScreen(

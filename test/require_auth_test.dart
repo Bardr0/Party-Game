@@ -1,48 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'package:party_card_game/screens/auth/login_screen.dart';
 import 'package:party_card_game/services/auth_service.dart';
 import 'package:party_card_game/services/require_auth.dart';
 
-/// Falso `AuthService` para no depender de `Supabase.instance` (no
-/// inicializado en tests). Usa `implements` (no `extends`) para no invocar el
-/// constructor real, que intentaría tocar `Supabase.instance.client`.
-class _FakeAuthService implements AuthService {
-  _FakeAuthService({this.signInSucceeds = true});
-
-  final bool signInSucceeds;
-
-  @override
-  Future<AuthResponse> signIn({required String email, required String password}) async {
-    if (signInSucceeds) return AuthResponse();
-    throw const AuthException('Invalid login credentials', code: 'invalid_credentials');
-  }
-
-  @override
-  Future<AuthResponse> signUp({
-    required String email,
-    required String password,
-    Map<String, dynamic>? data,
-  }) =>
-      throw UnimplementedError();
-
-  @override
-  Future<void> signOut() => throw UnimplementedError();
-
-  @override
-  Future<void> resetPasswordForEmail(String email) => throw UnimplementedError();
-
-  @override
-  User? get currentUser => null;
-
-  @override
-  Session? get currentSession => null;
-
-  @override
-  Stream<AuthState> get authStateChanges => const Stream.empty();
-}
+import 'fakes/fake_auth_service.dart';
 
 void main() {
   Widget buildHarness({
@@ -132,7 +95,7 @@ void main() {
           builder: (context) => ElevatedButton(
             onPressed: () => Navigator.of(context).push<bool>(
               MaterialPageRoute(
-                builder: (_) => LoginScreen(authService: _FakeAuthService(signInSucceeds: true)),
+                builder: (_) => LoginScreen(authService: FakeAuthService(signInSucceeds: true)),
               ),
             ).then((loggedIn) {
               if (loggedIn == true) called = true;
@@ -157,7 +120,7 @@ void main() {
 
   testWidgets('si el login falla, muestra un mensaje amigable y no ejecuta el callback', (tester) async {
     await tester.pumpWidget(MaterialApp(
-      home: LoginScreen(authService: _FakeAuthService(signInSucceeds: false)),
+      home: LoginScreen(authService: FakeAuthService(signInSucceeds: false)),
     ));
 
     await tester.enterText(find.byType(TextFormField).first, 'user@example.com');

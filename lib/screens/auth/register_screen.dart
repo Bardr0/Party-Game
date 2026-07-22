@@ -4,14 +4,8 @@ import '../../services/auth_error_messages.dart';
 import '../../services/auth_service.dart';
 import '../../theme.dart';
 import '../../widgets/entrance_animations.dart';
-
-final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-final RegExp _usernameRegex = RegExp(r'^[A-Za-z0-9_]{3,20}$');
-
-/// Mínimo de caracteres que exige Supabase por defecto (Authentication >
-/// Providers > Email > Minimum password length). Si se cambia esa
-/// configuración en el dashboard, actualizar este valor también.
-const int _minPasswordLength = 6;
+import 'auth_text_field.dart';
+import 'auth_validators.dart';
 
 /// Pantalla de registro: username + email + password + confirmar password
 /// contra `AuthService.signUp`.
@@ -74,34 +68,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   bool get _canSubmit => _passwordsMatch && !_loading;
 
-  String? _validateUsername(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Elige un nombre de usuario.';
-    if (!_usernameRegex.hasMatch(trimmed)) {
-      return 'Solo letras, números y guion bajo, sin espacios (3-20 caracteres).';
-    }
-    return null;
-  }
-
-  String? _validateEmail(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Ingresa tu correo.';
-    if (!_emailRegex.hasMatch(trimmed)) return 'Ingresa un correo válido.';
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
-    if (value == null || value.isEmpty) return 'Ingresa una contraseña.';
-    if (value.length < _minPasswordLength) {
-      return 'La contraseña debe tener al menos $_minPasswordLength caracteres.';
-    }
-    return null;
-  }
-
   String? _validateConfirmPassword(String? value) {
-    if (value == null || value.isEmpty) return 'Confirma tu contraseña.';
-    if (value != _passwordController.text) return 'Las contraseñas no coinciden.';
-    return null;
+    return validateConfirmPassword(value, _passwordController.text);
   }
 
   Future<void> _submit() async {
@@ -201,38 +169,38 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _FieldLabel('Nombre de usuario'),
+          const FieldLabel('Nombre de usuario'),
           const SizedBox(height: 8),
-          _AuthTextField(
+          AuthTextField(
             controller: _usernameController,
             hintText: 'sin_espacios123',
             textInputAction: TextInputAction.next,
-            validator: _validateUsername,
+            validator: validateUsername,
           ),
           const SizedBox(height: 16),
-          _FieldLabel('Correo'),
+          const FieldLabel('Correo'),
           const SizedBox(height: 8),
-          _AuthTextField(
+          AuthTextField(
             controller: _emailController,
             hintText: 'tu@correo.com',
             keyboardType: TextInputType.emailAddress,
             textInputAction: TextInputAction.next,
-            validator: _validateEmail,
+            validator: validateEmail,
           ),
           const SizedBox(height: 16),
-          _FieldLabel('Contraseña'),
+          const FieldLabel('Contraseña'),
           const SizedBox(height: 8),
-          _AuthTextField(
+          AuthTextField(
             controller: _passwordController,
-            hintText: 'Mínimo $_minPasswordLength caracteres',
+            hintText: 'Mínimo $minPasswordLength caracteres',
             obscureText: true,
             textInputAction: TextInputAction.next,
-            validator: _validatePassword,
+            validator: validatePassword,
           ),
           const SizedBox(height: 16),
-          _FieldLabel('Confirmar contraseña'),
+          const FieldLabel('Confirmar contraseña'),
           const SizedBox(height: 8),
-          _AuthTextField(
+          AuthTextField(
             controller: _confirmPasswordController,
             hintText: 'Repite tu contraseña',
             obscureText: true,
@@ -285,68 +253,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text, style: PcgText.body(size: 13, weight: FontWeight.w600));
-  }
-}
-
-/// Mismo input con borde sólido de 3px usado en login_screen.dart /
-/// new_card_screen.dart / new_pack_screen.dart.
-class _AuthTextField extends StatelessWidget {
-  const _AuthTextField({
-    required this.controller,
-    required this.hintText,
-    required this.validator,
-    this.obscureText = false,
-    this.keyboardType,
-    this.textInputAction,
-    this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final String hintText;
-  final String? Function(String?) validator;
-  final bool obscureText;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final ValueChanged<String>? onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: PcgColors.white,
-        border: Border.all(color: PcgColors.ink, width: pcgBorderW),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: TextFormField(
-        controller: controller,
-        obscureText: obscureText,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        validator: validator,
-        onFieldSubmitted: onSubmitted,
-        style: PcgText.body(size: 15),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          hintText: hintText,
-          hintStyle: PcgText.body(size: 15, color: PcgColors.ink.withValues(alpha: 0.4)),
-        ),
       ),
     );
   }

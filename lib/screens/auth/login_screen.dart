@@ -4,10 +4,10 @@ import '../../services/auth_error_messages.dart';
 import '../../services/auth_service.dart';
 import '../../theme.dart';
 import '../../widgets/entrance_animations.dart';
+import 'auth_text_field.dart';
+import 'auth_validators.dart';
 import 'forgot_password_screen.dart';
 import 'register_screen.dart';
-
-final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
 
 /// Pantalla de login: email + password contra `AuthService.signIn`.
 ///
@@ -44,14 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  String? _validateEmail(String? value) {
-    final trimmed = value?.trim() ?? '';
-    if (trimmed.isEmpty) return 'Ingresa tu correo.';
-    if (!_emailRegex.hasMatch(trimmed)) return 'Ingresa un correo válido.';
-    return null;
-  }
-
-  String? _validatePassword(String? value) {
+  String? _validateLoginPassword(String? value) {
     if (value == null || value.isEmpty) return 'Ingresa tu contraseña.';
     return null;
   }
@@ -115,24 +108,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        _FieldLabel('Correo'),
+                        const FieldLabel('Correo'),
                         const SizedBox(height: 8),
-                        _AuthTextField(
+                        AuthTextField(
                           controller: _emailController,
                           hintText: 'tu@correo.com',
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
-                          validator: _validateEmail,
+                          validator: validateEmail,
                         ),
                         const SizedBox(height: 16),
-                        _FieldLabel('Contraseña'),
+                        const FieldLabel('Contraseña'),
                         const SizedBox(height: 8),
-                        _AuthTextField(
+                        AuthTextField(
                           controller: _passwordController,
                           hintText: 'Tu contraseña',
                           obscureText: true,
                           textInputAction: TextInputAction.done,
-                          validator: _validatePassword,
+                          validator: _validateLoginPassword,
                           onSubmitted: (_) => _submit(),
                         ),
                         if (_errorMessage != null) ...[
@@ -193,69 +186,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(text, style: PcgText.body(size: 13, weight: FontWeight.w600));
-  }
-}
-
-/// Input con el mismo borde sólido de 3px + radio 16 usado en
-/// new_card_screen.dart / new_pack_screen.dart, envuelto en un
-/// [TextFormField] para poder validar con [Form].
-class _AuthTextField extends StatelessWidget {
-  const _AuthTextField({
-    required this.controller,
-    required this.hintText,
-    required this.validator,
-    this.obscureText = false,
-    this.keyboardType,
-    this.textInputAction,
-    this.onSubmitted,
-  });
-
-  final TextEditingController controller;
-  final String hintText;
-  final String? Function(String?) validator;
-  final bool obscureText;
-  final TextInputType? keyboardType;
-  final TextInputAction? textInputAction;
-  final ValueChanged<String>? onSubmitted;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: PcgColors.white,
-        border: Border.all(color: PcgColors.ink, width: pcgBorderW),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: TextFormField(
-        controller: controller,
-        obscureText: obscureText,
-        keyboardType: keyboardType,
-        textInputAction: textInputAction,
-        validator: validator,
-        onFieldSubmitted: onSubmitted,
-        style: PcgText.body(size: 15),
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          errorBorder: InputBorder.none,
-          focusedErrorBorder: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-          hintText: hintText,
-          hintStyle: PcgText.body(size: 15, color: PcgColors.ink.withValues(alpha: 0.4)),
         ),
       ),
     );

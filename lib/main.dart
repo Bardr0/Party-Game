@@ -1,12 +1,20 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'env.dart';
 import 'game_shell.dart';
+import 'screens/auth/reset_password_screen.dart';
 import 'services/auth_service.dart';
 import 'services/supabase_secure_storage.dart';
 import 'theme.dart';
+
+/// Navigator raíz, para poder empujar pantallas desde fuera del árbol de
+/// widgets (el listener de `authStateChanges` en `_PartyCardGameAppState`),
+/// que no tiene un `BuildContext` propio de ningún widget en particular.
+final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -44,12 +52,48 @@ Future<void> main() async {
   runApp(const PartyCardGameApp());
 }
 
-class PartyCardGameApp extends StatelessWidget {
-  const PartyCardGameApp({super.key});
+class PartyCardGameApp extends StatefulWidget {
+  const PartyCardGameApp({super.key, this.authService});
+
+  /// Inyectable para tests; en la app real usa el `AuthService()` por defecto.
+  final AuthService? authService;
+
+  @override
+  State<PartyCardGameApp> createState() => _PartyCardGameAppState();
+}
+
+class _PartyCardGameAppState extends State<PartyCardGameApp> {
+  StreamSubscription<AuthState>? _authSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    // supabase_flutter ya detectó y procesó el deep link
+    // io.supabase.flutter://login-callback/ (detectSessionInUri en
+    // Supabase.initialize); acá solo distinguimos DE CUÁL de los dos flujos
+    // vino (confirmación de registro vs. recuperación de contraseña) usando
+    // el AuthChangeEvent, sin parsear la URL a mano. Ver la explicación
+    // completa en la respuesta donde se agregó este listener.
+    final authService = widget.authService ?? AuthService();
+    _authSubscription = authService.authStateChanges.listen((data) {
+      if (data.event == AuthChangeEvent.passwordRecovery) {
+        rootNavigatorKey.currentState?.push(
+          MaterialPageRoute(builder: (_) => const ResetPasswordScreen()),
+        );
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      navigatorKey: rootNavigatorKey,
       debugShowCheckedModeBanner: false,
       title: 'Party Card Game',
       theme: ThemeData(

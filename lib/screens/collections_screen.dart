@@ -1,13 +1,36 @@
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../models.dart';
+import '../services/marketplace_service.dart';
+import '../services/require_auth.dart';
 import '../theme.dart';
 import '../widgets/diagonal_stripes.dart';
 import '../widgets/entrance_animations.dart';
+import '../widgets/selectable_filter_chip.dart';
+import 'auth/profile_screen.dart';
+import 'marketplace/marketplace_screen.dart';
 
 enum _CollectionsTab { breakTab, installed, active, all }
+
+/// Mismo catálogo fijo de `categories` que usa el marketplace (ids
+/// confirmados contra la tabla real: 1=fiesta_bebida, 2=reto,
+/// 3=pregunta_votacion, 4=romantico_parejas, 5=humor, 6=confesiones,
+/// 7=entre_jugadores). Se hardcodea acá en vez de pedirlo a
+/// `MarketplaceService.fetchCategories()` porque `CollectionsScreen` es la
+/// pantalla central del juego offline: no debería depender de red para
+/// filtrar colecciones que ya están instaladas localmente.
+const Map<int, String> _localCategoryLabels = {
+  1: 'Fiesta y bebida',
+  2: 'Retos',
+  3: 'Preguntas y votación',
+  4: 'Romántico y parejas',
+  5: 'Humor',
+  6: 'Confesiones',
+  7: 'Entre jugadores',
+};
 
 /// Emoji temático usado como portada por defecto cuando la colección no
 /// tiene una imagen propia. Cubre las colecciones de fábrica; el resto usa
@@ -38,6 +61,7 @@ class CollectionsScreen extends StatefulWidget {
     required this.onDeletePack,
     required this.onNewPack,
     required this.onStartGame,
+    required this.onDownloadPack,
   });
 
   final List<CollectionPack> packs;
@@ -48,6 +72,12 @@ class CollectionsScreen extends StatefulWidget {
   final ValueChanged<String> onDeletePack;
   final VoidCallback onNewPack;
   final VoidCallback onStartGame;
+
+  /// Se llama cuando el usuario descarga una colección del marketplace
+  /// (desde MarketplaceDetailScreen, vía MarketplaceScreen). GameShell hace
+  /// la conversión a CollectionPack/PackCard y la agrega a su estado, igual
+  /// que hace con `onNewPack`.
+  final void Function(MarketplaceCollectionDetail detail, Uint8List? coverImageBytes) onDownloadPack;
 
   @override
   State<CollectionsScreen> createState() => _CollectionsScreenState();
@@ -64,6 +94,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   Timer? _holdTimer;
   Timer? _previewTimer;
 
+  /// `null` = "Todas" (sin filtrar). Se aplican DESPUÉS del filtro de
+  /// pestaña (ver [_visiblePacks]), no duplicando la lógica de cada
+  /// `case` — el filtro de categoría/idioma es el mismo sin importar qué
+  /// pestaña esté activa.
+  int? _categoryFilter;
+  String? _languageFilter;
+
   @override
   void dispose() {
     _holdTimer?.cancel();
@@ -73,7 +110,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
 
   bool get _isBreakTab => _tab == _CollectionsTab.breakTab;
 
-  List<CollectionPack> get _visiblePacks {
+  List<CollectionPack> get _tabFilteredPacks {
     switch (_tab) {
       case _CollectionsTab.installed:
         return const [];
@@ -88,6 +125,38 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
             .where((p) => p.selected && !p.breakSelected)
             .toList();
     }
+  }
+
+  /// Colecciones de la pestaña activa, filtradas por categoría/idioma si
+  /// hay alguno seleccionado. Un único punto de filtrado para las 4
+  /// pestañas, en vez de repetir la condición en cada `case` de
+  /// [_tabFilteredPacks].
+  List<CollectionPack> get _visiblePacks {
+    return _tabFilteredPacks.where((p) {
+      if (_categoryFilter != null && p.categoryId != _categoryFilter) return false;
+      if (_languageFilter != null && p.language != _languageFilter) return false;
+      return true;
+    }).toList();
+  }
+
+  /// Categorías presentes entre las colecciones instaladas, para no mostrar
+  /// chips de categorías del catálogo que no tienen ninguna colección local
+  /// detrás (a diferencia del marketplace, donde el catálogo completo tiene
+  /// sentido mostrarlo siempre porque siempre puede haber contenido nuevo).
+  List<int> get _installedCategoryIds {
+    final ids = widget.packs.map((p) => p.categoryId).whereType<int>().toSet().toList();
+    ids.sort();
+    return ids;
+  }
+
+  /// Idiomas presentes entre las colecciones instaladas. El filtro de
+  /// idioma solo se muestra si hay más de uno (punto 2 del pedido: mientras
+  /// todo sea 'es', mostrar un único chip "ES" no aporta nada — se vuelve
+  /// visible solo cuando aparece una colección descargada en otro idioma).
+  List<String> get _installedLanguages {
+    final langs = widget.packs.map((p) => p.language).toSet().toList();
+    langs.sort();
+    return langs;
   }
 
   void _hidePreview() {
@@ -153,6 +222,28 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     }
   }
 
+  /// Ícono de perfil (header): con sesión activa abre ProfileScreen; sin
+  /// sesión, `requireAuth` muestra LoginScreen en su lugar (y, si el login
+  /// resulta exitoso, continúa directo al perfil).
+  void _openProfile(BuildContext context) {
+    requireAuth(context, () {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const ProfileScreen()),
+      );
+    });
+  }
+
+  /// Ícono de marketplace (header): navegable sin sesión (las colecciones
+  /// `approved` son de lectura pública); solo "Descargar" exigirá login más
+  /// adelante.
+  void _openMarketplace(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => MarketplaceScreen(onPackDownloaded: widget.onDownloadPack),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -163,10 +254,16 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
             children: [
               RoundIconButton(icon: '←', onPressed: widget.onBack),
               const SizedBox(width: 12),
-              Text('Colecciones', style: PcgText.heading(size: 24)),
+              Expanded(
+                child: Text('Colecciones', style: PcgText.heading(size: 24)),
+              ),
+              RoundIconButton(icon: '🛍️', onPressed: () => _openMarketplace(context)),
+              const SizedBox(width: 8),
+              RoundIconButton(icon: '👤', onPressed: () => _openProfile(context)),
             ],
           ),
         ),
+        _buildFiltersBar(),
         Expanded(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,6 +281,83 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Barra de filtros (categoría/idioma) sobre el grid, debajo del header.
+  /// Oculta en la pestaña "Instaladas" (placeholder sin contenido todavía) y
+  /// cuando no hay nada útil que filtrar (ver [_installedCategoryIds] /
+  /// [_installedLanguages]).
+  Widget _buildFiltersBar() {
+    if (_tab == _CollectionsTab.installed) return const SizedBox.shrink();
+
+    final categoryIds = _installedCategoryIds;
+    final languages = _installedLanguages;
+    final showCategoryFilter = categoryIds.isNotEmpty;
+    // Punto 2 del pedido: con un solo idioma instalado, un chip único
+    // "ES" no aporta nada — el filtro se vuelve visible recién cuando hay
+    // más de un idioma entre las colecciones instaladas.
+    final showLanguageFilter = languages.length > 1;
+
+    if (!showCategoryFilter && !showLanguageFilter) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (showCategoryFilter) ...[
+            _buildFilterGroupLabel('Categoría'),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                SelectableFilterChip(
+                  label: 'Todas',
+                  selected: _categoryFilter == null,
+                  onTap: () => setState(() => _categoryFilter = null),
+                ),
+                for (final id in categoryIds)
+                  SelectableFilterChip(
+                    label: _localCategoryLabels[id] ?? 'Categoría $id',
+                    selected: _categoryFilter == id,
+                    onTap: () => setState(() => _categoryFilter = id),
+                  ),
+              ],
+            ),
+          ],
+          if (showLanguageFilter) ...[
+            if (showCategoryFilter) const SizedBox(height: 12),
+            _buildFilterGroupLabel('Idioma'),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                SelectableFilterChip(
+                  label: 'Todos',
+                  selected: _languageFilter == null,
+                  onTap: () => setState(() => _languageFilter = null),
+                ),
+                for (final lang in languages)
+                  SelectableFilterChip(
+                    label: lang.toUpperCase(),
+                    selected: _languageFilter == lang,
+                    onTap: () => setState(() => _languageFilter = lang),
+                  ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFilterGroupLabel(String label) {
+    return Text(
+      label,
+      style: PcgText.body(size: 12, weight: FontWeight.w700, color: PcgColors.ink.withValues(alpha: 0.7)),
     );
   }
 
@@ -455,6 +629,18 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                     color: PcgColors.ink.withValues(alpha: 0.6),
                   ),
                 ),
+                // Dato informativo, no un filtro/orden (punto 3 del pedido:
+                // "más descargado"/"mejor puntuado" no tienen sentido fuera
+                // del marketplace remoto) — solo aparece en colecciones
+                // descargadas, que son las únicas con un rating real detrás.
+                if (pack.marketplaceCollectionId != null && pack.ratingAvg != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      '⭐ ${pack.ratingAvg!.toStringAsFixed(1)} en el marketplace',
+                      style: PcgText.body(size: 11, color: PcgColors.ink.withValues(alpha: 0.5)),
+                    ),
+                  ),
                 const SizedBox(height: 12),
                 Row(
                   children: [
