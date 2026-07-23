@@ -101,6 +101,15 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   int? _categoryFilter;
   String? _languageFilter;
 
+  /// El bloque de chips de categoría arranca colapsado (solo se ve un
+  /// botón con la selección actual) y se expande/cierra al tocarlo — no
+  /// se muestran las 7 categorías todo el tiempo. El grid de colecciones
+  /// de abajo (ver `_buildMain`) no depende de este estado ni de
+  /// `_categoryFilter`: su ancho de tarjeta sale siempre del ancho de
+  /// pantalla disponible, nunca de cuántos resultados hay ni de si el
+  /// filtro está abierto o cerrado.
+  bool _categoryFilterExpanded = false;
+
   @override
   void dispose() {
     _holdTimer?.cancel();
@@ -287,8 +296,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
 
   /// Barra de filtros (categoría/idioma) sobre el grid, debajo del header.
   /// Oculta solo en la pestaña "Instaladas" (placeholder sin contenido
-  /// todavía). El filtro de categoría siempre muestra las 7 fijas + "Todas"
-  /// (punto 2 del pedido); el de idioma sigue siendo condicional (ver
+  /// todavía). El filtro de categoría arranca colapsado (solo un botón con
+  /// la selección actual + flecha) y se expande al tocarlo, mostrando ahí
+  /// las 7 fijas + "Todas"; el de idioma sigue siendo condicional (ver
   /// [_installedLanguages]) porque, a diferencia de categoría, sus valores
   /// posibles no son un catálogo fijo conocido de antemano.
   Widget _buildFiltersBar() {
@@ -299,31 +309,48 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     // filtro se vuelve visible recién cuando hay más de un idioma entre las
     // colecciones instaladas.
     final showLanguageFilter = languages.length > 1;
+    final selectedCategoryLabel = _categoryFilter == null ? 'Todas' : _localCategoryLabels[_categoryFilter]!;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildFilterGroupLabel('Categoría'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              SelectableFilterChip(
-                label: 'Todas',
-                selected: _categoryFilter == null,
-                onTap: () => setState(() => _categoryFilter = null),
-              ),
-              for (final id in _allCategoryIds)
-                SelectableFilterChip(
-                  label: _localCategoryLabels[id]!,
-                  selected: _categoryFilter == id,
-                  onTap: () => setState(() => _categoryFilter = id),
+          GestureDetector(
+            onTap: () => setState(() => _categoryFilterExpanded = !_categoryFilterExpanded),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildFilterGroupLabel('Categoría: $selectedCategoryLabel'),
+                const SizedBox(width: 4),
+                Icon(
+                  _categoryFilterExpanded ? Icons.expand_less : Icons.expand_more,
+                  size: 18,
+                  color: PcgColors.ink.withValues(alpha: 0.7),
                 ),
-            ],
+              ],
+            ),
           ),
+          if (_categoryFilterExpanded) ...[
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                SelectableFilterChip(
+                  label: 'Todas',
+                  selected: _categoryFilter == null,
+                  onTap: () => setState(() => _categoryFilter = null),
+                ),
+                for (final id in _allCategoryIds)
+                  SelectableFilterChip(
+                    label: _localCategoryLabels[id]!,
+                    selected: _categoryFilter == id,
+                    onTap: () => setState(() => _categoryFilter = id),
+                  ),
+              ],
+            ),
+          ],
           if (showLanguageFilter) ...[
             const SizedBox(height: 12),
             _buildFilterGroupLabel('Idioma'),
@@ -606,6 +633,27 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                               ),
                             ),
                           ),
+                          // Categoría en la portada (punto 1 del pedido).
+                          // `null` (colecciones creadas por el usuario sin
+                          // categoría todavía) simplemente no muestra nada acá.
+                          if (pack.categoryId != null)
+                            Positioned(
+                              left: 6,
+                              bottom: 6,
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                decoration: BoxDecoration(
+                                  color: PcgColors.ink.withValues(alpha: 0.75),
+                                  borderRadius: BorderRadius.circular(999),
+                                ),
+                                child: Text(
+                                  _localCategoryLabels[pack.categoryId]!,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: PcgText.body(size: 10, color: PcgColors.cream, weight: FontWeight.w600),
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                     ),

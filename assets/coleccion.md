@@ -2,209 +2,209 @@
 
 - **Categoría: pregunta_votacion**
 
-- ¿Quien de nosotros tiene el peor gusto en chicos/chicas?
+- ¿Quién de nosotros tiene el peor gusto en chicos/chicas?
 
-- ¿Quien fue rescatado de la basura?
+- ¿Quién fue rescatado de la basura?
 
-- ¿Quien de nosotros es el mas torpe?
+- ¿Quién de nosotros es el más torpe?
 
-- Jamas tocaria la ropa interior de….
+- Jamás tocaría la ropa interior de….
 
-- ¿Quien de nosotros parece que es el peor en la cama?
+- ¿Quién de nosotros parece que es el peor en la cama?
 
-- ¿A quien le aprieta el condon?
+- ¿A quién le aprieta el condón?
 
-- ¿Quien de nostros es pisado/pisada?
+- ¿Quién de nosotros es pisado/pisada?
 
-- Somos estrellas de Rock.¿Quien es el primero en morir por sobredosis?
+- Somos estrellas de rock. ¿Quién es el primero en morir por sobredosis?
 
-- ¿Quién hace las compras mas estupidas e inutiles?
+- ¿Quién hace las compras más estúpidas e inútiles?
 
-- ¿Quien de nosotros consume mas porno?
+- ¿Quién de nosotros consume más porno?
 
 - ¿Quién es el santo del grupo?
 
 - ¿Quién es el pavo del grupo?
 
-- ¿Quién es el menos imbecil del grupo?
+- ¿Quién es el menos imbécil del grupo?
 
-- ¿Quién de nosotros tiene las fotos mas comprometedoras en el celular?
+- ¿Quién de nosotros tiene las fotos más comprometedoras en el celular?
 
 - ¿Quién tiene ganas de que le saquen la mierda?
 
-- ¿A quein le pegan si llega tarde?
+- ¿A quién le pegan si llega tarde?
 
 - ¿Quién sigue con pareja por la plata?
 
-- ¿Quién tiene el cv ms falso?
+- ¿Quién tiene el CV más falso?
 
-- ¿Quién de nosotos es el antipatico del grupo?
+- ¿Quién de nosotros es el antipático del grupo?
 
 - ¿Quién de nosotros necesita cachar urgentemente?
 
-- ¿Quién tiene la carrera profesional mas aburrida?
+- ¿Quién tiene la carrera profesional más aburrida?
 
 - ¿Quién tiene cara de que le gusta la pinga?
 
-- ¿A quien le daria igual acostrase con la ex pareja de un amigo?
+- ¿A quién le daría igual acostarse con la ex pareja de un amigo?
 
-- Abrimos un bar.¿ A quien no quisieramos como cliente?
+- Abrimos un bar. ¿A quién no quisiéramos como cliente?
 
-- ¿A quien le fascina el sexo oral?
+- ¿A quién le fascina el sexo oral?
 
-- ¿Quien de nostros odia su vida?
+- ¿Quién de nosotros odia su vida?
 
-- ¿Quién de nosotros usaria viagra?
+- ¿Quién de nosotros usaría viagra?
 
-- ¿Quién de nosotros tuvo que pedir permiso a si enamorado(a) para estar aquí presente?
+- ¿Quién de nosotros tuvo que pedir permiso a su enamorado(a) para estar aquí presente?
 
-- ¿Quién de nosotros postularia a la presidencia para robar?
+- ¿Quién de nosotros postularía a la presidencia para robar?
 
-- ¿Quién de nosotros viviaria mas tiempo?
+- ¿Quién de nosotros viviría más tiempo?
 
-- Si se termina el papel higienico del baño. ¿Quién usaria si dedo para limpiarse el poto?
+- Si se termina el papel higiénico del baño. ¿Quién usaría su dedo para limpiarse el poto?
 
-- ¿Quién de nosotros se haria una prueba de ADN al tener su primer hijo?
+- ¿Quién de nosotros se haría una prueba de ADN al tener su primer hijo?
 
-- ¿Quién d nostros vomitaria en una fiesta?
+- ¿Quién de nosotros vomitaría en una fiesta?
 
-- ¿Quién de nosotros haria un amarre a la persona que le gusta?
+- ¿Quién de nosotros haría un amarre a la persona que le gusta?
 
-- ¿Quién de nosotros es propoenso a volverse adicto a alguna droga?
+- ¿Quién de nosotros es propenso a volverse adicto a alguna droga?
 
-- ¿Quién de nosotros se haria millonario solo con el sudor de su poto?
+- ¿Quién de nosotros se haría millonario solo con el sudor de su poto?
 
-- ¿Quién de nosotros moriria de una forma estupidoa?
+- ¿Quién de nosotros moriría de una forma estúpida?
 
-- ¿Quién de nosotros¿Quién  es el mas toxico?
+- ¿Quién de nosotros es el más tóxico?
 
-- ¿Quién de nostros besaria a mas de 5 personas, en la misma noche , en una fiesta?
+- ¿Quién de nosotros besaría a más de 5 personas, en la misma noche, en una fiesta?
 
 - ¿Quién de nosotros tiene sexo constantemente?
 
 - ¿Quién de nosotros es el marihuano del grupo?
 
-- Estamos en la carcel. ¿A quien se le cae el jabon?
+- Estamos en la cárcel. ¿A quién se le cae el jabón?
 
-- ¿Quién de nosotros moriria primero en un apocalipsis zombie?
+- ¿Quién de nosotros moriría primero en un apocalipsis zombie?
 
-- ¿A quien de nostros contratarias para espiar a tu pareja?
+- ¿A quién de nosotros contratarías para espiar a tu pareja?
 
-- ¿Quien de nostros nos delataria si estuvieramos haciendo algo ilegal?
+- ¿Quién de nosotros nos delataría si estuviéramos haciendo algo ilegal?
 
-- ¿Quién de nostros sera el primero en tener un hijo?
+- ¿Quién de nosotros será el primero en tener un hijo?
 
-- Si fueses chofer de una combi. ¿Quién de nosotros seria tu cobrador ¿
+- Si fueses chofer de una combi, ¿quién de nosotros sería tu cobrador?
 
-- ¿Quién de nostros podria estar sin bañarse por una semana?
+- ¿Quién de nosotros podría estar sin bañarse por una semana?
 
-- ¿Quién de nosotros tendria juguetes sexuales?
+- ¿Quién de nosotros tendría juguetes sexuales?
 
-- ¿Quién de nostors no supera a su ex?
+- ¿Quién de nosotros no supera a su ex?
 
-- ¿Quién de nostros se enamoraria de una prostitura?
+- ¿Quién de nosotros se enamoraría de una prostituta?
 
-- ¿Quién de nosotros sobreviviria menos tiempo en una isla desierta?
+- ¿Quién de nosotros sobreviviría menos tiempo en una isla desierta?
 
-- ¿Quién de nosotros se quedaria dormido en el sexo?
+- ¿Quién de nosotros se quedaría dormido en el sexo?
 
-- ¿Quién de nostors arruinaria su primera cita ¿
+- ¿Quién de nosotros arruinaría su primera cita?
 
-- ¿Quién de nosotros se enamora mas rapido?
+- ¿Quién de nosotros se enamora más rápido?
 
-- ¿Quién de nostros se enamoraria de la mama/papa de su amigo(a)?
+- ¿Quién de nosotros se enamoraría de la mamá/papá de su amigo(a)?
 
-- ¿Quién de nosotros nunca seria infiel?
+- ¿Quién de nosotros nunca sería infiel?
 
-- ¿Quién de nosotros le quitaria la pareja alguien?
+- ¿Quién de nosotros le quitaría la pareja a alguien?
 
-- ¿Quién de nosotros es ma probable que trabaje de stripper?
+- ¿Quién de nosotros es más probable que trabaje de stripper?
 
 - ¿Quién de nosotros tiene el fetiche de lamer los pies de su pareja?
 
-- ¿Quién de nosotros es el mas salado?
+- ¿Quién de nosotros es el más salado?
 
-- ¿Quién de nosotos no es bueno en el sexo?
+- ¿Quién de nosotros no es bueno en el sexo?
 
-- ¿Quién de nostors enamoraria de su amigo(a)?
+- ¿Quién de nosotros se enamoraría de su amigo(a)?
 
-- ¿Quién de nosotros seduciria a su jefe o jefa solo para ascender en su trabajo?
+- ¿Quién de nosotros seduciría a su jefe o jefa solo para ascender en su trabajo?
 
-- ¿Quién de nosotros tendria su primera experiencia homosexual?
+- ¿Quién de nosotros tendría su primera experiencia homosexual?
 
-- ¿Quién de nosotros tendria sexo en la playa?
+- ¿Quién de nosotros tendría sexo en la playa?
 
-- ¿Quién de nosotros haria una escena de celos a su enamorado(a)?
+- ¿Quién de nosotros haría una escena de celos a su enamorado(a)?
 
 - ¿Quién de nosotros es bueno(a) haciendo sexo oral?
 
-- ¿Quién de nosotros despertaria junto a un extraño despues de una noche loca?
+- ¿Quién de nosotros despertaría junto a un extraño después de una noche loca?
 
-- ¿Quién de nosotros cobaria dinero por sexo?
+- ¿Quién de nosotros cobraría dinero por sexo?
 
-- ¿Quién de nosotros tendria una relacion con dos personas a la vez?
+- ¿Quién de nosotros tendría una relación con dos personas a la vez?
 
-- ¿ Quien de nosotros se cree pituco pero viene desde su cerro?
+- ¿Quién de nosotros se cree pituco pero viene desde su cerro?
 
-- ¿Quién de nosotros se tatuaria el nombre se su pareja?
+- ¿Quién de nosotros se tatuaría el nombre de su pareja?
 
-- ¿Quién de nosotros tendira un sugar daddy?
+- ¿Quién de nosotros tendría un sugar daddy?
 
-- ¿Quién de nosotros romperia la cama durante el sexo?
+- ¿Quién de nosotros rompería la cama durante el sexo?
 
-- ¿Quién de nosotros junstaria a su ex y a su novia en la misma fiesta?
+- ¿Quién de nosotros juntaría a su ex y a su novia en la misma fiesta?
 
-- ¿Quién de nosotros haria una locura por amor?
+- ¿Quién de nosotros haría una locura por amor?
 
-- ¿Quein de nosotros les va  apegar a sus hijos?
+- ¿Quién de nosotros les va a pegar a sus hijos?
 
-- ¿Quién va  a ser el ultimo de nosotros en volver a coger ¿
+- ¿Quién va a ser el último de nosotros en volver a coger?
 
-- A uno de nosotros , en realidad , no le gusta coger ¿A quien?
+- A uno de nosotros, en realidad, no le gusta coger. ¿A quién?
 
-- Uno de nosotrod no gana nunca a nada ¿Quien?
+- Uno de nosotros nunca gana nada. ¿Quién?
 
-- Uno de nostros es un miserable haciendo regalos de cumpleaños ¿Quién?
+- Uno de nosotros es un miserable haciendo regalos de cumpleaños. ¿Quién?
 
-- ¿Quién de nposotros quisiera que vayamos a una playa nudista para vernos?
+- ¿Quién de nosotros quisiera que vayamos a una playa nudista para vernos?
 
-- Si todos contamos lo quenos excita sexualmente, ¿Quién cuenta algo que nos asusta, preocupa y no nos deja dormir?
+- Si todos contamos lo que nos excita sexualmente, ¿Quién cuenta algo que nos asusta, preocupa y no nos deja dormir?
 
 - ¿Quién revisa el celular a su pareja?
 
-- A veces, tengo verguanza ajena de …
+- A veces, tengo vergüenza ajena de…
 
-- Y el premio al peorrr gusto musical es para….
+- Y el premio al peor gusto musical es para….
 
-- ¿Quién de nosotros deberia pensar un poco mas lo que dice antes de abiri la boca?
+- ¿Quién de nosotros debería pensar un poco más lo que dice antes de abrir la boca?
 
-- ¿Quién se convierte en una persona completamente diferente cuando esta comn su pareja?
+- ¿Quién se convierte en una persona completamente diferente cuando está con su pareja?
 
-- ¿Quién deberia drogarse menos?
+- ¿Quién debería drogarse menos?
 
 - ¿Quién se manda una y otra vez la misma cagada y no aprende?
 
-- ¿Quién te cayo peor cuando lo conoci?
+- ¿Quién te cayó peor cuando lo conociste?
 
-- A veces eme pregunto porque soy amigo/a de…
+- A veces me pregunto por qué soy amigo/a de…
 
-- Hoy me masturbe pensando en uno de ustedes. Me refiero obviamente a..
+- Hoy me masturbé pensando en uno de ustedes. Me refiero obviamente a…
 
-- Uno do nosotros es absolutamente incaoaz de reconocer que se equivoco ¿Quién?
+- Uno de nosotros es absolutamente incapaz de reconocer que se equivocó. ¿Quién?
 
 - ¿Quién se raya al tomar y nos arruina la salida?
 
 - ¿Quién de nosotros finge el orgasmo?
 
-- Te pido perdon, pero no tengo sexo con \_\_\_\_\_ ni aunque el futuro de la raza humana dependa de esp
+- Te pido perdón, pero no tengo sexo con \_\_\_\_\_ ni aunque el futuro de la raza humana dependa de eso
 
-- Uno de nosotros e sun cerdo cuando come ¿Quién?
+- Uno de nosotros es un cerdo cuando come. ¿Quién?
 
-- ¿A quien de nosotros no se le pude decir nada porque enseguida se enoja?
+- ¿A quién de nosotros no se le puede decir nada porque enseguida se enoja?
 
 - ¿Quién de nosotros tiene peor nombre?
 
-- ¿A  quien le hubiera venido bien hacer el servicio militar?
+- ¿A quién le hubiera venido bien hacer el servicio militar?
 
 - ¿Quién de nosotros tiene el ex más loco?
 
@@ -246,19 +246,21 @@
 
 -  
 
+-  
+
 - **Colección: YO NUNCA NUNCA**
 
 - **Categoría: confesiones**
 
-- Yo nunca nunca he topado la infidelidad de mi amigo(a)
+- Yo nunca nunca he tapado la infidelidad de mi amigo(a)
 
 - Yo nunca nunca he fingido un orgasmo
 
-- Yo nunca he practicado mas de 10 poses sexuales disitintas
+- Yo nunca he practicado más de 10 poses sexuales distintas
 
 - Yo nunca he revisado el celular de mi enamorado
 
-- Yp nunca he tenido relaciones secuales en la habitacion de mis padres
+- Yo nunca he tenido relaciones sexuales en la habitación de mis padres
 
 - Yo nunca le he mirado las nalgas a alguien de este grupo
 
@@ -266,31 +268,31 @@
 
 - Yo nunca he visto a mis padres desnudos
 
-- Yo nunca he oido a alguien teniendo sexo
+- Yo nunca he oído a alguien teniendo sexo
 
 - Yo nunca he sido el amante de alguien
 
-- Yo nunca he besado a alguien que conoci el mismo dia
+- Yo nunca he besado a alguien que conocí el mismo día
 
-- Yo nuna ge metido a mi enamorado(a) a mi casa sin que se enteren mis padres
+- Yo nunca he metido a mi enamorado(a) a mi casa sin que se enteren mis padres
 
 - Yo nunca he stalkeado a mi ex
 
 - Yo nunca he bloqueado a mi ex en las redes sociales
 
-- Yo nuncahe rogado a mi ex para volver
+- Yo nunca he rogado a mi ex para volver
 
 - Yo nunca he estado con alguien que tiene hijos
 
 - Yo nunca he besado a alguien del grupo
 
-- Yo nunca he pensado que alguien de este grupo es imbecil
+- Yo nunca he pensado que alguien de este grupo es imbécil
 
 - Yo nunca he besado a alguien del mismo sexo
 
-- Yo  nunca he practicado sexo oral en un lugar prohibido
+- Yo nunca he practicado sexo oral en un lugar prohibido
 
-- Yo nunca estuve mas de 5 dias sin ducharme
+- Yo nunca estuve más de 5 días sin ducharme
 
 - Yo nunca he llorado estando ebrio
 
@@ -298,73 +300,73 @@
 
 - Yo nunca me he imaginado siendo del sexo opuesto
 
-- Yo nunca he dado mal mi numero de telefono para que no me llamen
+- Yo nunca he dado mal mi número de teléfono para que no me llamen
 
 - Yo nunca he durado menos de 5 minutos en el sexo
 
-- Yo nunca he jugado con los sentimiento de una persona
+- Yo nunca he jugado con los sentimientos de una persona
 
 - Yo nunca he besado al ex enamorado(a) de un amigo(a)
 
-- Yo nunca he tenido una fantasia sexual con alguien de este grupo
+- Yo nunca he tenido una fantasía sexual con alguien de este grupo
 
 - Yo nunca me he acostado con mi mejor amigo
 
 - Yo nunca he dejado en la friendzone a un amigo(a)
 
-- Yo nunca he tendio sexo con alguen de tinder
+- Yo nunca he tenido sexo con alguien de Tinder
 
-- Yo nunca he tenido sexo con alguien que recien conoci
+- Yo nunca he tenido sexo con alguien que recién conocí
 
 - Yo nunca he llamado a mi ex estando ebrio
 
-- Yo nunca tuve sexo con 2 persona diferentes el mismo dia
+- Yo nunca tuve sexo con 2 personas diferentes el mismo día
 
 - Yo nunca he dicho “te amo” solo para tener sexo
 
-- Yo nunca he tenido un remenber con mi ex
+- Yo nunca he tenido un "remember" con mi ex
 
-- Yo nunca he llorado por una decepcion amorosa
+- Yo nunca he llorado por una decepción amorosa
 
 - Yo nunca me hice una prueba de embarazo
 
 - Yo nunca he coqueteado con el enamorado(a) de un amigo(a)
 
-- Yo nunca he tendio fantasias sexuales con alguien que esta aquí presente
+- Yo nunca he tenido fantasías sexuales con alguien que está aquí presente
 
 - Yo nunca he perdonado una infidelidad
 
 - Yo nunca me he enamorado(a) de mi profesor(a)
 
-- Yo nunca he roto el preservatico en pleno acto
+- Yo nunca he roto el preservativo en pleno acto
 
 - Yo nunca he sido infiel
 
 - Yo nunca he dudado de mi sexualidad
 
-- Yo nunca me he metido en una relacion
+- Yo nunca me he metido en una relación
 
-- Yo nunca he besado a alguien despues de haber vomitado
+- Yo nunca he besado a alguien después de haber vomitado
 
 - Yo nunca he tenido sexo con alguien que consideraba feo
 
-- Yo nunca he sido conciente que soy la trampa de alguien mas
+- Yo nunca he sido consciente que soy la trampa de alguien más
 
 - Yo nunca he recibido por atrás de casualidad
 
-- Yo nunca he tenido sexo por lastima
+- Yo nunca he tenido sexo por lástima
 
-- Yo nunca he pensado como cacharian mis amigos
+- Yo nunca he pensado cómo cacharían mis amigos
 
 - Yo nunca he tenido un amigo con derecho
 
-- Yo nunca he tenido sexo con alguien que tenga el vello publico largo
+- Yo nunca he tenido sexo con alguien que tenga el vello púbico largo
 
-- Yo nunca me arrepenti de como perdi mi virginidad
+- Yo nunca me arrepentí de cómo perdí mi virginidad
 
-- Yo nunca me he pajeado mas de 3 veces al dia
+- Yo nunca me he pajeado más de 3 veces al día
 
-- Yo nunca he tenido disfuncion erectil
+- Yo nunca he tenido disfunción eréctil
 
 - Yo nunca he tenido sexo pensando en otra persona
 
@@ -436,29 +438,29 @@
 
 - **Categoría: reto**
 
-- Lanza una moneda al aire 3 veces , cada vez que salga “sello” todos toman
+- Lanza una moneda al aire 3 veces, cada vez que salga “sello” todos toman
 
-- A la cuenta de 3, todis dicen su posicion sexual favorita. Quienes tengan la misma respueta toman
+- A la cuenta de 3, todos dicen su posición sexual favorita. Quienes tengan la misma respuesta toman
 
-- A la cuenta de 3, todos señalan a un jugador. El mas votado debera tomar
+- A la cuenta de 3, todos señalan a un jugador. El más votado deberá tomar
 
 - Toma un trago por cada ex que tengas
 
 - Toman todos los que tengan la camisa o blusa del mismo color que tu ropa interior
 
-- Toman todos lo que tuvieron un orgasmo en las ultimas 24 horas
+- Toman todos los que tuvieron un orgasmo en las últimas 24 horas
 
-- Toman todos los que enviaron un mensaje a su ex en el ultimo mes
+- Toman todos los que enviaron un mensaje a su ex en el último mes
 
 - Toma un trago por cada billete en su billetera
 
-- Puedes haver que 2 personas hagan un gemido o beban 2 tragos
+- Puedes hacer que 2 personas hagan un gemido o beban 2 tragos
 
-- El jugador cuyo baso este mas lleno debe tomar 2 tragos
+- El jugador cuyo vaso esté más lleno debe tomar 2 tragos
 
-- Toman todo los que se quedan dormidos despues del sexo
+- Toman todos los que se quedan dormidos después del sexo
 
-- Toman todos loq ue hayan perdido la virginidad antes de los 15
+- Toman todos los que hayan perdido la virginidad antes de los 15
 
 -  
 
@@ -478,7 +480,7 @@
 
 - Entrelaza tus dedos con los de la persona a tu derecha por 1 ronda
 
-- Pon tu palma en el cuello de la persona a tu izquierda y compara temperaturas , toma el más frio
+- Pon tu palma en el cuello de la persona a tu izquierda y compara temperaturas, toma el más frío
 
 - Pega una parte de tu cuerpo a la de la persona a tu izquierda por 1 ronda
 
@@ -498,51 +500,51 @@
 
 - ¿Quién hace una tragedia de cualquier tontería?, toma    
 
-- Mira a la persona enfrente y di 3 adjetivos sobre ella en 5 segundos, si te queda callado toma
+- Mira a la persona enfrente y di 3 adjetivos sobre ella en 5 segundos, si te quedas callado toma
 
-- ¿Quién crees que se arrepiente más de sus ex?,  que tome
+- ¿Quién crees que se arrepiente más de sus ex?, que tome
 
-- ¿Quién es el más tóxico/celoso del grupo? , que tome
+- ¿Quién es el más tóxico/celoso del grupo?, que tome
 
 - ¿Quién de aquí le caería mejor a tus padres?, que tome 
 
 - Di quién crees que miente mejor; esa persona toma
 
-- Di quién cambiaría de amigos rápido,que tome 
+- Di quién cambiaría de amigos rápido, que tome 
 
-- Di quién sería peor influencia,que tome 
+- Di quién sería peor influencia, que tome 
 
-- Di quién sería peor pareja ,que tome 
+- Di quién sería peor pareja, que tome 
 
-- Di algo positivo de cada persona en menos de 10 segundos , sino tomas
+- Di algo positivo de cada persona en menos de 10 segundos, si no tomas
 
-- Di algo negativo de cada persona en menos de 10 segundos , sino tomas
+- Di algo negativo de cada persona en menos de 10 segundos, si no tomas
 
-- ¿Quién sería el más difícil de soportar 24h? , que tome
+- ¿Quién sería el más difícil de soportar 24h?, que tome
 
-- Si tuvieras que borrar a alguien de la memoria de todos, ¿quién sería? , que tome 
+- Si tuvieras que borrar a alguien de la memoria de todos, ¿quién sería?, que tome 
 
 - ¿Con quién tendrías peor experiencia en la cama y por qué? Esa persona toma
 
 - voto grupal: Señala a quién es más probable que le pongan (o haya puesto) los cuernos, que tome el cachudo 
 
-- voto grupal: ¿Quién tiene más cara de aburrido/a en la cama? , que tome por aburrido
+- voto grupal: ¿Quién tiene más cara de aburrido/a en la cama?, que tome por aburrido
 
-- voto grupal: ¿Quién es el pisad@ de su pareja? , que tome por pisad@
+- voto grupal: ¿Quién es el pisad@ de su pareja?, que tome por pisad@
 
-- voto grupal: Di quién tiene energía de "dominar"  , que tome 
+- voto grupal: Di quién tiene energía de "dominar", que tome 
 
 - voto grupal: Di quién tiene energía de "ser dominad@", que tome por sumis@
 
-- voto grupal: quién tiene los labios más "besables"; que tome  
+- voto grupal: Quién tiene los labios más "besables"; que tome  
 
 - voto grupal: ¿Quién creen que es el peor en la intimidad?, que tome por malo
 
-- voto grupal: ¿Quién creen que dio su primer beso más tarde?, que tome por tardon 
+- voto grupal: ¿Quién creen que dio su primer beso más tarde?, que tome por tardón 
 
-- voto grupal: ¿A quién pillarían más rápido engañando a su pareja? , que tome por pavo
+- voto grupal: ¿A quién pillarían más rápido engañando a su pareja?, que tome por pavo
 
-- voto grupal: ¿Quién revisaría el celular de su pareja mientras duerme? , que tome por toxic@
+- voto grupal: ¿Quién revisaría el celular de su pareja mientras duerme?, que tome por toxic@
 
 - voto grupal: Voten por quién tiene el peor sentido de la moda; el perdedor toma 
 
@@ -552,23 +554,23 @@
 
 - voto grupal: ¿Quién de aquí saldría con alguien 20 años mayor?, que tome el asaltatumbas 
 
-- voto grupal:apunten al que tiene peor suerte en general; que tome 
+- voto grupal: Apunten al que tiene peor suerte en general; que tome 
 
 - voto grupal: ¿Quién del grupo es el más fácil de convencer de cualquier cosa? Que tome 
 
-- voto grupal:¿Quién crees que aguanta menos el alcohol? Que tome 
+- voto grupal: ¿Quién crees que aguanta menos el alcohol? Que tome 
 
-- voto grupal:¿Quién del grupo es el más fácil de hacer enojar? Que tome 
+- voto grupal: ¿Quién del grupo es el más fácil de hacer enojar? Que tome 
 
 - Voto grupal: ¿Quién tiene pinta de ser el más salvaje en la cama? 
 
 - Convence al grupo de tener sexo contigo; si se niegan, tomas por fe
 
-- Describe con detalle cómo besarías a la persona a tu derech
+- Describe con detalle cómo besarías a la persona a tu derecha
 
-- Enuncia lo más degenerado que hayas visto en interne
+- Enuncia lo más degenerado que hayas visto en internet
 
-- Adivina el color de la ropa interior de cada jugado
+- Adivina el color de la ropa interior de cada jugador
 
 - El grupo te elige a 3 personas para "matar, casar o coger"
 
@@ -618,55 +620,55 @@
 
 - Imagina que todos están solteros; menciona dos que harían buena pareja, que tome la pareja 
 
-- Si tuvieran que dejar a alguien en la carretera por espacio, ¿quién baja? , que tome 
+- Si tuvieran que dejar a alguien en la carretera por espacio, ¿quién baja?, que tome 
 
 - Si el mundo se acabara, ¿en qué orden elegirías de los presentes para repoblar la tierra?
 
-- Si tuvieras que pasar un año sin hablar con alguien del grupo, ¿con quién sería más fácil? , que tome por desaparecido
+- Si tuvieras que pasar un año sin hablar con alguien del grupo, ¿con quién sería más fácil?, que tome por desaparecido
 
 - Si tuvieras que casarte con alguien del grupo, ¿quién sería? 
 
-- Di el nombre de todos los presentes sin trabarte, sino tomas 
+- Di el nombre de todos los presentes sin trabarte, si no tomas 
 
-- Di el mes de  cumpleaños de todos los presentes sin trabarte, sino tomas 
+- Di el mes de cumpleaños de todos los presentes sin trabarte, si no tomas 
 
-- Cierra los ojos y avisa cuando creas que pasaron 30 segundos, sino tomas
+- Cierra los ojos y avisa cuando creas que pasaron 30 segundos, si no tomas
 
-- Di tu nombre completo al revés sin trabarte, sino tomas
+- Di tu nombre completo al revés sin trabarte, si no tomas
 
-- Suma dos números de 3 digitos que el del frente te de  en 3 segundos 
+- Suma dos números de 3 dígitos que el del frente te dé en 3 segundos 
 
 - Di 5 nombres de mujer con la letra que elija el grupo, en 10 segundos
 
-- Di 6 animales en orden alfabético en 10 segundos, sino tomas 
+- Di 6 animales en orden alfabético en 10 segundos, si no tomas 
 
-- Di 6 palabras de 3 letras en 5 segundos, sino tomas
+- Di 6 palabras de 3 letras en 5 segundos, si no tomas
 
-- Di 5 ciudades europeas en 5 segundos, sino tomas
+- Di 5 ciudades europeas en 5 segundos, si no tomas
 
-- Di 4 cosas que se rompen fácil en 5 segundos, sino tomas
+- Di 4 cosas que se rompen fácil en 5 segundos, si no tomas
 
-- Di 5 excusas para llegar tarde en 5 segundos ,sino tomas 
+- Di 5 excusas para llegar tarde en 5 segundos, si no tomas 
 
-- Nombra 6 cosas que puedes romper en 5 segundos , sino tomas 
+- Nombra 6 cosas que puedes romper en 5 segundos, si no tomas 
 
-- Di 6 cosas que te dan miedo en 5 segundos, sino tomas
+- Di 6 cosas que te dan miedo en 5 segundos, si no tomas
 
 - Identifica la letra inicial de cada nombre; quienes compartan la letra más repetida toman 
 
-- Nombra 5 marcas de ropa en 5 segundos, sino tomas 
+- Nombra 5 marcas de ropa en 5 segundos, si no tomas 
 
 - Recita una tabla de multiplicar que elija el grupo en 10 segundos 
 
-- Nombra 6 superhéroes en 10 segundos, sino tomas
+- Nombra 6 superhéroes en 10 segundos, si no tomas
 
 - Menciona 5 colores en inglés en 3 segundos. 
 
-- Todos ponen un dedo en la mesa y señalan a alguien a la de tres, el mas votado toma
+- Todos ponen un dedo en la mesa y señalan a alguien a la de tres, el más votado toma
 
-- Durante 1 ronda, todos hablan con voz de pito , el que se olvida toma
+- Durante 1 ronda, todos hablan con voz de pito, el que se olvida toma
 
-- A la de tres, todos señalan un objeto; los que coincidan se salvan, hagan 3 rondas , toman todos los que no se salvan
+- A la de tres, todos señalan un objeto; los que coincidan se salvan, hagan 3 rondas, toman todos los que no se salvan
 
 - A la de tres, sacan un número del 1 al 5 con los dedos; coincidencias se salvan
 
@@ -678,21 +680,21 @@
 
 - Di un color de la ropa de alguien; quienes NO lo tengan toman
 
-- cada vez que se escuche un avion, deben hacer la seña, el que se olvida toma 
+- Cada vez que se escuche un avión, deben hacer la seña, el que se olvida toma 
 
-- formen parejas rápido , ahora cada vez que le toque tomar a tu pareja te afectara a ti, el que queda solo toma doble 
+- Formen parejas rápido, ahora cada vez que le toque tomar a tu pareja te afectará a ti, el que queda solo toma doble 
 
 - Elige un oponente; el primero que parpadee toma
 
-- Di una palabra; el de la derecha debe decir una que rime y asi sucesivamente hasta que uno se equivoque 
+- Di una palabra; el de la derecha debe decir una que rime y así sucesivamente hasta que uno se equivoque 
 
 - Elige a 1 para jugar piedra, papel o tijera, toma el que pierda al mejor de 3
 
 - Guerra de pulgares; el perdedor toma 2 tragos
 
-- elige  a alguien saquen una carta; el menor toma
+- Elige a alguien, saquen una carta: el menor toma
 
-- Elige a alguien para deletrear una palabra al revés que el grupo elige , el que termine ultimo toma
+- Elige a alguien para deletrear una palabra al revés que el grupo elige, el que termine último toma
 
 - Duelo de quién aguanta más tiempo sin respirar. 
 
@@ -728,15 +730,15 @@
 
 - Vaso más de la mitad: un trago largo ahora
 
-- El pie más grande  toma
+- El pie más grande toma
 
 - El pie más pequeño toma
 
-- los del mismo signo zodiacal que tú: toma
+- Los del mismo signo zodiacal que tú: toma
 
 - El más joven toma 
 
-- el mas viejo toma 
+- El más viejo toma 
 
 - La mano más grande toma 
 
@@ -766,7 +768,7 @@
 
 - El más bajo del grupo, toma
 
-- toman todos los zurdos
+- Toman todos los zurdos
 
 - El que tenga el cumpleaños más cercano a hoy, toma
 
@@ -778,7 +780,7 @@
 
 - Sostén un hielo en el puño sin soltarlo por 1 ronda, si lo sueltas toma
 
-- Cambia de nombre con alguien durante 2 rondas , los que se olvidan toman
+- Cambia de nombre con alguien durante 2 rondas, los que se olvidan toman
 
 - Durante 3 rondas, todos usan apodos 
 
@@ -788,19 +790,19 @@
 
 - Habla solo en susurros durante 2 rondas 
 
-- durante una ronda todos se llaman por apodos cariñosos , el que se olvida toma
+- Durante una ronda todos se llaman por apodos cariñosos, el que se olvida toma
 
-- durante una ronda todos olvidan sus nombres y usan insultos, el que se olvida toma
+- Durante una ronda todos olvidan sus nombres y usan insultos, el que se olvida toma
 
 - Mantén un brazo levantado durante toda la ronda; si lo bajas, toma 
 
-- Durante 1 ronda,  todos hablan en tercera persona; quien se olvide toma 
+- Durante 1 ronda, todos hablan en tercera persona; quien se olvide toma 
 
 - Escribe una palabra en la espalda de la persona a tu izquierda; si no adivina, ella toma 
 
 - Piensa un número 1-6; si lo adivinan, tomas 2 
 
-- Cierra los ojos;el grupo elige a alguien  adivina a quién eligió el grupo por una pista 
+- Cierra los ojos; el grupo elige a alguien, adivina a quién eligió el grupo por una pista 
 
 - Cierra los ojos; alguien toca tu mano y debes adivinar quién fue 
 
@@ -848,37 +850,35 @@
 
 -  
 
--  
-
 - **Colección: RITMO A GO GO**
 
 - **Categoría: entre_jugadores**
 
 - Lugares donde comprar cosas robadas. El que se queda callado toma un trago
 
-- Cosas que podrias confundir estando borracho.  El que se queda callado toma un trago
+- Cosas que podrías confundir estando borracho. El que se queda callado toma un trago
 
-- Comida que no deberia exisitr.  El que se queda callado toma un trago
+- Comida que no debería existir. El que se queda callado toma un trago
 
-- Titulos de peliculas porno.  El que se queda callado toma un trago
+- Títulos de películas porno. El que se queda callado toma un trago
 
-- Cosas que puedes perder una una apuesta.  El que se queda callado toma un trago
+- Cosas que puedes perder en una apuesta. El que se queda callado toma un trago
 
-- Nombre de pirañitas .  El que se queda callado toma un trago
+- Nombre de pirañitas. El que se queda callado toma un trago
 
-- Paginas web porno .  El que se queda callado toma un trago
+- Páginas web porno. El que se queda callado toma un trago
 
-- Nombre de un ex porno .  El que se queda callado toma un trago
+- Nombre de un ex porno. El que se queda callado toma un trago
 
-- Manera de llamar al prhgano sexual femenino.  El que se queda callado toma un trago
+- Manera de llamar al órgano sexual femenino. El que se queda callado toma un trago
 
-- Manera de llamar al prhgano sexual masculino.  El que se queda callado toma un trago
+- Manera de llamar al órgano sexual masculino. El que se queda callado toma un trago
 
-- Chongos baratos .  El que se queda callado toma un trago
+- Chongos baratos. El que se queda callado toma un trago
 
-- Cosas que se hacen en la cama .  El que se queda callado toma un trago
+- Cosas que se hacen en la cama. El que se queda callado toma un trago
 
-- Chapas atorrantes cama .  El que se queda callado toma un trago
+- Chapas atorrantes para la cama. El que se queda callado toma un trago
 
 - Formas de decirle "guapo/guapa" a alguien
 
@@ -894,9 +894,9 @@
 
 - Lugares raros para tener sexo
 
-- Bebidas alcoholcas
+- Bebidas alcohólicas
 
-- Categorias porno
+- Categorías porno
 
 - Insultos
 
@@ -960,13 +960,13 @@
 
 - Top excusas para no salir 
 
-- top tragos 
+- Top tragos 
 
 - Top cosas que odias del transporte público 
 
 - Top pollerías 
 
-- top álbumes de la infancia 
+- Top álbumes de la infancia 
 
 - Top formas más ridículas de gilear en una discoteca
 
@@ -1020,7 +1020,7 @@
 
 - Si pudieras reencarnar, ¿en qué serías?
 
--  ¿Qué superpoder sería el más útil para un estudiante?
+- ¿Qué superpoder sería el más útil para un estudiante?
 
 - Si pudieras hablar con tu yo de 15 años, ¿qué le dirías? 
 
@@ -1034,13 +1034,13 @@
 
 - Si el dinero no existiera, ¿a qué te dedicarías?
 
-- Si pudieras diseñar tu casa ideal, ¿cómo sería ?
+- Si pudieras diseñar tu casa ideal, ¿cómo sería?
 
 - Comida favorita
 
 - ¿Cuál es el peor hábito que alguien puede tener?
 
--  ¿Cuál es el objeto más raro que tienes en tu habitación?
+- ¿Cuál es el objeto más raro que tienes en tu habitación?
 
 - ¿Cuál es la mejor forma de lidiar con el estrés?
 
@@ -1054,7 +1054,7 @@
 
 - ¿Cuál es la diferencia entre un amigo y un conocido? 
 
-- ¿Cuál es ese plato  que todo el mundo ama pero a ti te parece terrible?
+- ¿Cuál es ese plato que todo el mundo ama pero a ti te parece terrible?
 
 - ¿Cuál es la cosa más "tacaña" que has hecho por ahorrar unos soles?
 
@@ -1104,15 +1104,15 @@
 
 - **Categoría: confesiones**
 
-- Cuenta Como fue tu última pelea de pareja
+- Cuenta cómo fue tu última pelea de pareja
 
-- Cuenta Como conociste a tu pareja
+- Cuenta cómo conociste a tu pareja
 
 - Cuenta si te fueron infiel
 
-- Cuenta si fuiste infiel                                           	
+- Cuenta si fuiste infiel
 
-- Cuenta si alguna vezhas revisado el celular de tu pareja a escondidas
+- Cuenta si alguna vez has revisado el celular de tu pareja a escondidas
 
 - Cuenta qué es lo más tóxico que has hecho por celos o despecho
 
@@ -1138,7 +1138,7 @@
 
 - Cuenta si alguna vez has tenido un "desliz" con un/a ex mientras alguno de los dos tenía pareja
 
-- Cuenta la vez que te dio un "chupetón" y tuiste que ocultarlo por días
+- Cuenta la vez que te dio un "chupetón" y tuviste que ocultarlo por días
 
 - Cuenta si alguna vez te dieron un beso tan malo que tuviste que inventar una excusa para irte
 
@@ -1156,7 +1156,7 @@
 
 - Cuenta si alguna vez te escribió un ex con el clásico 'hola, ¿cómo estás?' justo cuando ya lo habías superado
 
-- ¿Cuál es el rasgo físico de alguien que, te resulta atractivo?
+- ¿Cuál es el rasgo físico de alguien que te resulta atractivo?
 
 - ¿Qué es lo más controlador que has sentido ganas de hacer pero te detuviste a tiempo? 
 
@@ -1170,13 +1170,13 @@
 
 - ¿Has mentido sobre tu experiencia o nivel para impresionar a alguien?
 
-- Cuenta como fue tu primera vez
+- Cuenta cómo fue tu primera vez
 
 - Cuenta cuál es el lugar más extraño donde has tenido sexo
 
 - Cuenta tu fantasía más inconfesable que nunca te has atrevido a pedir
 
-- Cuenta como ha sido tu mejor sexo
+- Cuenta cómo ha sido tu mejor sexo
 
 - Cuenta qué es lo más raro que has buscado en un sitio porno
 
@@ -1184,7 +1184,7 @@
 
 - Cuenta si alguna vez has tenido algún tipo de accidente durante el sexo
 
-- Cuenta como fue tu último sueño sucio
+- Cuenta cómo fue tu último sueño sucio
 
 - Cuenta cuál ha sido tu sesión más larga de sexo
 
@@ -1210,7 +1210,7 @@
 
 - Cuenta si alguna vez has tenido sexo con alguien que no sabías ni cómo se llamaba
 
-- Cual ha sido tu erección más incómoda
+- Cuál ha sido tu erección más incómoda
 
 - Cuenta qué es lo más "sucio" que has hecho en un coche
 
@@ -1322,7 +1322,9 @@
 
 - Cuenta algún chisme de tu colegio
 
-- Cuenta tu mayor locura deCuenta si alguna vez terminaste siendo el/la amante de alguien que se suponía que era solo un amigo o amiga eleaste con un profesor
+- Cuenta tu mayor locura
+
+- Cuenta si alguna vez terminaste siendo el/la amante de alguien que se suponía que era solo un amigo o amiga
 
 - Cuenta si alguna vez te han llevado a dirección en el colegio
 
@@ -1384,11 +1386,11 @@
 
 - ¿Cuál es esa fobia irracional que te impide hacer algo normal?
 
-- ¿Tienes algún hábito infanti que ocultas?
+- ¿Tienes algún hábito infantil que ocultas?
 
--  ¿Tienes algún TOC  extraño?
+- ¿Tienes algún TOC extraño?
 
-- ¿Tienes alguna superstición o ritual privado que nunca has confesado ?
+- ¿Tienes alguna superstición o ritual privado que nunca has confesado?
 
 - Cuenta cuál es la mentira más grande que has dicho en tu CV o en una primera cita
 
@@ -1414,11 +1416,11 @@
 
 - ¿Has inventado una historia de vida para impresionar a un desconocido? 
 
-- ¿Has fingido una emergencia familiar para salir de una situación social ?
+- ¿Has fingido una emergencia familiar para salir de una situación social?
 
 - Te has roto alguna vez 
 
-- has tenido alguna operacion 
+- Has tenido alguna operación 
 
 - Cuenta la vez que perdiste una cantidad de dinero importante 
 
@@ -1454,7 +1456,7 @@
 
 - Cuenta una vez que te enfrentaste a tu peor miedo 
 
-- Si tuvieras que elegir entre vivir   sin sexo o  o sin amar, ¿cuál eliminarías? 
+- Si tuvieras que elegir entre vivir sin sexo o sin amar, ¿cuál eliminarías? 
 
 - Si pudieras volver a nacer y cambiar tu género, ¿lo harías? 
 
@@ -1464,9 +1466,9 @@
 
 - Si tuvieras que convertirte en un animal por una semana, ¿cuál serías y por qué? 
 
-- Si pudieras borrar un sentimiento ,¿cuál elegirías? 
+- Si pudieras borrar un sentimiento, ¿cuál elegirías? 
 
-- Si pudieras ver tus estadísticas de vida ¿qué número te daría más miedo ver? 
+- Si pudieras ver tus estadísticas de vida, ¿qué número te daría más miedo ver? 
 
 - Si pudieras cambiar tu nombre y empezar de cero en otro país sin avisarle a nadie, ¿lo harías? 
 

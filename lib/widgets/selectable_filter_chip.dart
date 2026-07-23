@@ -27,10 +27,15 @@ class SelectableFilterChip extends StatelessWidget {
         ),
         child: Text(
           label,
+          // Peso de fuente fijo (no varía con `selected`): un texto en
+          // negrita ocupa más ancho que uno normal, así que si el peso
+          // cambiara al seleccionar, el Wrap que contiene estos chips
+          // reacomodaría todo el resto en cada cambio de selección — el
+          // color/fondo ya alcanza para indicar cuál está seleccionado.
           style: PcgText.body(
             size: 13,
             color: selected ? PcgColors.cream : PcgColors.ink,
-            weight: selected ? FontWeight.w700 : FontWeight.w400,
+            weight: FontWeight.w600,
           ),
         ),
       ),
