@@ -133,12 +133,13 @@ class _GameShellState extends State<GameShell> {
       }
       if (!categoriesMigrated) {
         // Migración: asigna la categoría por defecto a colecciones de
-        // fábrica guardadas antes de que existiera `categoryId` (las
-        // colecciones descargadas del marketplace y las creadas por el
-        // usuario no se tocan acá: las primeras ya traen su categoría real
-        // desde el servidor, las segundas no tienen un mapeo por nombre).
+        // fábrica (o REGLAS, vía `ruleMechanic` ya que no es `isDefault`)
+        // guardadas antes de que existiera `categoryId` (las colecciones
+        // descargadas del marketplace y las creadas por el usuario no se
+        // tocan acá: las primeras ya traen su categoría real desde el
+        // servidor, las segundas no tienen un mapeo por nombre).
         _packs = _packs
-            .map((p) => p.isDefault && p.categoryId == null
+            .map((p) => (p.isDefault || p.ruleMechanic) && p.categoryId == null
                 ? p.copyWith(categoryId: _defaultCategoryIdFor(p.name))
                 : p)
             .toList();
@@ -163,6 +164,7 @@ class _GameShellState extends State<GameShell> {
     final packs = <CollectionPack>[];
     String? currentName;
     List<PackCard>? currentCards;
+    int? currentCategoryId;
 
     void commit() {
       final name = currentName;
@@ -176,12 +178,16 @@ class _GameShellState extends State<GameShell> {
           breakSelected: _defaultBreakSelected(name),
           isDefault: true,
           cards: cards,
-          categoryId: _defaultCategoryIdFor(name),
+          // Preferí la categoría explícita del asset ("- **Categoría: slug**",
+          // ver `_categorySlugToId`); si falta (asset viejo o colección nueva
+          // sin esa línea todavía), cae al mapeo por nombre de siempre.
+          categoryId: currentCategoryId ?? _defaultCategoryIdFor(name),
         ));
       }
     }
 
     final headingRe = RegExp(r'^- \*\*Colección:\s*(.+?)\*\*\s*$');
+    final categoryRe = RegExp(r'^- \*\*Categoría:\s*(.+?)\*\*\s*$');
     final itemRe = RegExp(r'^-\s*(.+?)\s*$');
 
     for (final line in text.split(RegExp(r'\r?\n'))) {
@@ -190,11 +196,23 @@ class _GameShellState extends State<GameShell> {
         commit();
         currentName = _normalizeCollectionName(heading.group(1)!.trim());
         currentCards = <PackCard>[];
+        currentCategoryId = null;
         continue;
       }
 
       final cardsInProgress = currentCards;
       if (cardsInProgress == null) continue;
+
+      // Se revisa ANTES que itemRe: "- **Categoría: x**" también matchea el
+      // regex de cartas (cualquier línea que empiece con "- "), así que si no
+      // se intercepta acá se colaría como una carta más con el texto
+      // "**Categoría: x**".
+      final category = categoryRe.firstMatch(line);
+      if (category != null) {
+        currentCategoryId = _categorySlugToId(category.group(1)!.trim());
+        continue;
+      }
+
       final item = itemRe.firstMatch(line);
       if (item == null) continue;
       final value = item.group(1)!.trim();
@@ -204,6 +222,24 @@ class _GameShellState extends State<GameShell> {
 
     commit();
     return packs;
+  }
+
+  /// Traduce el slug legible de "- **Categoría: slug**" en `coleccion.md` al
+  /// id real de `categories` (mismo catálogo que usa el marketplace: ver
+  /// `_defaultCategoryIdFor`). `null` si el slug no existe en el catálogo
+  /// (typo en el asset) — la colección queda sin categoría en vez de romper
+  /// el parseo completo.
+  int? _categorySlugToId(String slug) {
+    const idBySlug = {
+      'fiesta_bebida': 1,
+      'reto': 2,
+      'pregunta_votacion': 3,
+      'romantico_parejas': 4,
+      'humor': 5,
+      'confesiones': 6,
+      'entre_jugadores': 7,
+    };
+    return idBySlug[slug.toLowerCase()];
   }
 
   String _normalizeCollectionName(String name) {
@@ -228,21 +264,30 @@ class _GameShellState extends State<GameShell> {
     return breakByDefault.contains(name.toUpperCase());
   }
 
-  /// Categoría por defecto para las colecciones de fábrica, usando el mismo
-  /// catálogo fijo de `categories` que el marketplace (ids confirmados
-  /// contra la tabla real vía `supabase db query --linked`: 1=fiesta_bebida,
-  /// 2=reto, 3=pregunta_votacion, 4=romantico_parejas, 5=humor,
-  /// 6=confesiones, 7=entre_jugadores). REGLAS y las colecciones creadas por
-  /// el usuario quedan sin categoría (`null`): no hay un mapeo razonable por
-  /// nombre para ellas.
+  /// Categoría por defecto para las colecciones de fábrica (incluida
+  /// REGLAS), usando el mismo catálogo fijo de `categories` que el
+  /// marketplace (ids confirmados contra la tabla real vía
+  /// `supabase db query --linked`: 1=fiesta_bebida, 2=reto,
+  /// 3=pregunta_votacion, 4=romantico_parejas, 5=humor, 6=confesiones,
+  /// 7=entre_jugadores). Las colecciones creadas por el usuario quedan sin
+  /// categoría (`null`): no hay un mapeo razonable por nombre para ellas.
+  ///
+  /// Mapeo revisado carta por carta contra `assets/coleccion.md` (no solo
+  /// por el nombre): YO NUNCA NUNCA va a Confesiones porque cada carta es un
+  /// prompt confesional ("yo nunca he hecho X") — la propia descripción del
+  /// pack ya dice "Confesiones para decir lo que nunca has hecho...". Se
+  /// consideró Confesiones para DEBATIENDO, pero su contenido real ("Top X",
+  /// "¿Es mejor A o B?", dilemas hipotéticos) es debate/ranking puro, sin
+  /// ninguna carta confesional — se mantiene en Preguntas y votación.
   int? _defaultCategoryIdFor(String name) {
     const defaultCategoryIdByName = {
       '¿CUAL DE MIS AMIGO?': 3, // pregunta_votacion
-      'YO NUNCA NUNCA': 1, // fiesta_bebida
+      'YO NUNCA NUNCA': 6, // confesiones
       'RETOS': 2, // reto
       'RITMO A GO GO': 7, // entre_jugadores
       'DEBATIENDO': 3, // pregunta_votacion
       'CHISMOSEO': 6, // confesiones
+      'REGLAS': 2, // reto
     };
     return defaultCategoryIdByName[name.toUpperCase()];
   }
@@ -349,6 +394,7 @@ class _GameShellState extends State<GameShell> {
       isDefault: false,
       ruleMechanic: true,
       cards: cards,
+      categoryId: _defaultCategoryIdFor('REGLAS'),
     );
   }
 

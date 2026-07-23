@@ -139,12 +139,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     }).toList();
   }
 
-  /// Categorías presentes entre las colecciones instaladas, para no mostrar
-  /// chips de categorías del catálogo que no tienen ninguna colección local
-  /// detrás (a diferencia del marketplace, donde el catálogo completo tiene
-  /// sentido mostrarlo siempre porque siempre puede haber contenido nuevo).
-  List<int> get _installedCategoryIds {
-    final ids = widget.packs.map((p) => p.categoryId).whereType<int>().toSet().toList();
+  /// Las 7 categorías fijas del catálogo (mismo que usa `MarketplaceScreen`),
+  /// siempre visibles — a diferencia del idioma (ver [_installedLanguages]),
+  /// el catálogo de categorías es fijo y conocido de antemano, así que
+  /// mostrarlo completo es más predecible para el usuario y mantiene el
+  /// mismo componente/experiencia entre ambas pantallas.
+  List<int> get _allCategoryIds {
+    final ids = _localCategoryLabels.keys.toList();
     ids.sort();
     return ids;
   }
@@ -285,50 +286,46 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   }
 
   /// Barra de filtros (categoría/idioma) sobre el grid, debajo del header.
-  /// Oculta en la pestaña "Instaladas" (placeholder sin contenido todavía) y
-  /// cuando no hay nada útil que filtrar (ver [_installedCategoryIds] /
-  /// [_installedLanguages]).
+  /// Oculta solo en la pestaña "Instaladas" (placeholder sin contenido
+  /// todavía). El filtro de categoría siempre muestra las 7 fijas + "Todas"
+  /// (punto 2 del pedido); el de idioma sigue siendo condicional (ver
+  /// [_installedLanguages]) porque, a diferencia de categoría, sus valores
+  /// posibles no son un catálogo fijo conocido de antemano.
   Widget _buildFiltersBar() {
     if (_tab == _CollectionsTab.installed) return const SizedBox.shrink();
 
-    final categoryIds = _installedCategoryIds;
     final languages = _installedLanguages;
-    final showCategoryFilter = categoryIds.isNotEmpty;
-    // Punto 2 del pedido: con un solo idioma instalado, un chip único
-    // "ES" no aporta nada — el filtro se vuelve visible recién cuando hay
-    // más de un idioma entre las colecciones instaladas.
+    // Con un solo idioma instalado, un chip único "ES" no aporta nada — el
+    // filtro se vuelve visible recién cuando hay más de un idioma entre las
+    // colecciones instaladas.
     final showLanguageFilter = languages.length > 1;
-
-    if (!showCategoryFilter && !showLanguageFilter) return const SizedBox.shrink();
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (showCategoryFilter) ...[
-            _buildFilterGroupLabel('Categoría'),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
+          _buildFilterGroupLabel('Categoría'),
+          const SizedBox(height: 6),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              SelectableFilterChip(
+                label: 'Todas',
+                selected: _categoryFilter == null,
+                onTap: () => setState(() => _categoryFilter = null),
+              ),
+              for (final id in _allCategoryIds)
                 SelectableFilterChip(
-                  label: 'Todas',
-                  selected: _categoryFilter == null,
-                  onTap: () => setState(() => _categoryFilter = null),
+                  label: _localCategoryLabels[id]!,
+                  selected: _categoryFilter == id,
+                  onTap: () => setState(() => _categoryFilter = id),
                 ),
-                for (final id in categoryIds)
-                  SelectableFilterChip(
-                    label: _localCategoryLabels[id] ?? 'Categoría $id',
-                    selected: _categoryFilter == id,
-                    onTap: () => setState(() => _categoryFilter = id),
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
           if (showLanguageFilter) ...[
-            if (showCategoryFilter) const SizedBox(height: 12),
+            const SizedBox(height: 12),
             _buildFilterGroupLabel('Idioma'),
             const SizedBox(height: 6),
             Wrap(

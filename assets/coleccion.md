@@ -1,5 +1,7 @@
 - **Colección: ¿CUAL DE MIS AMIGO?**
 
+- **Categoría: pregunta_votacion**
+
 - ¿Quien de nosotros tiene el peor gusto en chicos/chicas?
 
 - ¿Quien fue rescatado de la basura?
@@ -246,6 +248,8 @@
 
 - **Colección: YO NUNCA NUNCA**
 
+- **Categoría: confesiones**
+
 - Yo nunca nunca he topado la infidelidad de mi amigo(a)
 
 - Yo nunca nunca he fingido un orgasmo
@@ -429,6 +433,8 @@
 -  
 
 - **Colección: RETOS**
+
+- **Categoría: reto**
 
 - Lanza una moneda al aire 3 veces , cada vez que salga “sello” todos toman
 
@@ -846,6 +852,8 @@
 
 - **Colección: RITMO A GO GO**
 
+- **Categoría: entre_jugadores**
+
 - Lugares donde comprar cosas robadas. El que se queda callado toma un trago
 
 - Cosas que podrias confundir estando borracho.  El que se queda callado toma un trago
@@ -907,6 +915,8 @@
 -  
 
 - **Colección: DEBATIENDO**
+
+- **Categoría: pregunta_votacion**
 
 - Top personajes al fondo hay sitio
 
@@ -1091,6 +1101,8 @@
 -  
 
 - **Colección: CHISMOSEO**
+
+- **Categoría: confesiones**
 
 - Cuenta Como fue tu última pelea de pareja
 
