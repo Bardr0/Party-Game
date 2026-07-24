@@ -9,9 +9,12 @@ class FakeAuthService implements AuthService {
   FakeAuthService({
     this.signInSucceeds = true,
     Stream<AuthState>? authStateChanges,
-  }) : authStateChanges = authStateChanges ?? const Stream.empty();
+    Session? session,
+  })  : authStateChanges = authStateChanges ?? const Stream.empty(),
+        _session = session;
 
   final bool signInSucceeds;
+  final Session? _session;
 
   @override
   final Stream<AuthState> authStateChanges;
@@ -43,5 +46,5 @@ class FakeAuthService implements AuthService {
   User? get currentUser => null;
 
   @override
-  Session? get currentSession => null;
+  Session? get currentSession => _session;
 }

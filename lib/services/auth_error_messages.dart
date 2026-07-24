@@ -19,6 +19,8 @@ String friendlyAuthError(Object error) {
         return 'Ya existe una cuenta con ese correo. Intenta iniciar sesión.';
       case 'weak_password':
         return 'La contraseña es muy débil o muy corta. Usa al menos 6 caracteres.';
+      case 'validation_failed':
+        return 'Ese correo no tiene un formato válido. Revísalo e intenta de nuevo.';
       case 'too_many_requests':
       case 'over_request_rate_limit':
       case 'over_email_send_rate_limit':
@@ -38,6 +40,9 @@ String friendlyAuthError(Object error) {
     }
     if (message.contains('password') && (message.contains('least') || message.contains('short'))) {
       return 'La contraseña es muy débil o muy corta. Usa al menos 6 caracteres.';
+    }
+    if (message.contains('unable to validate email') || message.contains('invalid format')) {
+      return 'Ese correo no tiene un formato válido. Revísalo e intenta de nuevo.';
     }
     return 'No se pudo completar la operación. Intenta de nuevo.';
   }

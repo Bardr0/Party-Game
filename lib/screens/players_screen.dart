@@ -69,16 +69,26 @@ class _PlayersScreenState extends State<PlayersScreen> {
 
   void _handleFocusChanged(TextEditingController controller, FocusNode focusNode) {
     if (focusNode.hasFocus) return;
-    final name = controller.text.trim();
-    if (name.isEmpty) return;
-    final index = _controllers.indexOf(controller);
-    if (index == -1) return;
-    widget.onAddPlayer(name);
-    setState(() {
-      _controllers.removeAt(index);
-      _focusNodes.removeAt(index).dispose();
-      controller.dispose();
-      if (_controllers.isEmpty) _appendBox();
+    // Se difiere al siguiente frame: este callback corre DENTRO de
+    // focusNode.notifyListeners() (se está notificando la pérdida de foco de
+    // este mismo FocusNode), y llamar a su propio dispose() mientras esa
+    // notificación sigue en curso más arriba en la pila revienta la aserción
+    // `_notificationCallStackDepth == 0` de ChangeNotifier/FocusNode. El
+    // post-frame callback espera a que esa notificación termine antes de
+    // tocar el FocusNode.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final name = controller.text.trim();
+      if (name.isEmpty) return;
+      final index = _controllers.indexOf(controller);
+      if (index == -1) return;
+      widget.onAddPlayer(name);
+      setState(() {
+        _controllers.removeAt(index);
+        _focusNodes.removeAt(index).dispose();
+        controller.dispose();
+        if (_controllers.isEmpty) _appendBox();
+      });
     });
   }
 

@@ -12,6 +12,7 @@ import '../widgets/entrance_animations.dart';
 import '../widgets/selectable_filter_chip.dart';
 import 'auth/profile_screen.dart';
 import 'marketplace/marketplace_screen.dart';
+import 'plans_screen.dart';
 
 enum _CollectionsTab { breakTab, installed, active, all }
 
@@ -232,9 +233,22 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     }
   }
 
-  /// Ícono de perfil (header): con sesión activa abre ProfileScreen; sin
-  /// sesión, `requireAuth` muestra LoginScreen en su lugar (y, si el login
-  /// resulta exitoso, continúa directo al perfil).
+  /// Ícono de planes (header): con sesión activa abre PlansScreen.
+  /// `requireAuth` queda como defensa adicional, aunque con el login
+  /// obligatorio de AuthGate siempre hay sesión activa para cuando se llega
+  /// a esta pantalla.
+  void _openPlans(BuildContext context) {
+    requireAuth(context, () {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const PlansScreen()),
+      );
+    });
+  }
+
+  /// Ícono de perfil (header): con sesión activa abre ProfileScreen
+  /// (username, correo, y demás datos básicos de la cuenta). Separado del
+  /// ícono de planes: éste es solo para ver/gestionar los datos de la
+  /// cuenta, no la suscripción.
   void _openProfile(BuildContext context) {
     requireAuth(context, () {
       Navigator.of(context).push(
@@ -270,6 +284,8 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
               RoundIconButton(icon: '🛍️', onPressed: () => _openMarketplace(context)),
               const SizedBox(width: 8),
               RoundIconButton(icon: '👤', onPressed: () => _openProfile(context)),
+              const SizedBox(width: 8),
+              RoundIconButton(icon: '💳', onPressed: () => _openPlans(context)),
             ],
           ),
         ),

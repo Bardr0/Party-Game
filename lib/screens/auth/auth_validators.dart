@@ -3,7 +3,16 @@
 /// en cada pantalla.
 library;
 
-final RegExp _emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+// Antes era `^[^@\s]+@[^@\s]+\.[^@\s]+$`: como "." no estaba excluido del
+// dominio, dejaba pasar formatos inválidos como "nombre@gmail..com" (puntos
+// seguidos) que el cliente aceptaba pero Supabase rechazaba con un 400
+// ("Unable to validate email address: invalid format"). Este regex exige
+// que cada "etiqueta" del dominio (entre puntos) empiece y termine con un
+// caracter alfanumérico, sin puntos seguidos ni al principio/final.
+final RegExp _emailRegex = RegExp(
+  r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?"
+  r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$',
+);
 final RegExp _usernameRegex = RegExp(r'^[A-Za-z0-9_]{3,20}$');
 
 /// Mínimo de caracteres que exige Supabase por defecto (Authentication >

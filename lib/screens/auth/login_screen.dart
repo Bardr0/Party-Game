@@ -64,7 +64,12 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
       if (!mounted) return;
-      Navigator.of(context).pop(true);
+      // Cuando se llega acá vía requireAuth (empujada sobre otra pantalla),
+      // este pop() completa ese flujo. Cuando esta pantalla es la raíz de la
+      // app (AuthGate, login obligatorio), no hay nada que popear: AuthGate
+      // ya detecta la sesión nueva solo, vía su propio listener de
+      // authStateChanges, y cambia a GameShell.
+      if (Navigator.of(context).canPop()) Navigator.of(context).pop(true);
     } catch (error) {
       if (!mounted) return;
       setState(() {
@@ -87,11 +92,16 @@ class _LoginScreenState extends State<LoginScreen> {
               children: [
                 Row(
                   children: [
-                    RoundIconButton(
-                      icon: '←',
-                      onPressed: () => Navigator.of(context).pop(false),
-                    ),
-                    const SizedBox(width: 12),
+                    // Sin nada a qué volver cuando esta pantalla es la raíz
+                    // de la app (login obligatorio vía AuthGate) — solo se
+                    // muestra cuando sí se llegó acá empujada (requireAuth).
+                    if (Navigator.of(context).canPop()) ...[
+                      RoundIconButton(
+                        icon: '←',
+                        onPressed: () => Navigator.of(context).pop(false),
+                      ),
+                      const SizedBox(width: 12),
+                    ],
                     Text('Iniciar sesión', style: PcgText.heading(size: 24)),
                   ],
                 ),

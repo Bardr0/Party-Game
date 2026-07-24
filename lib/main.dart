@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'auth_gate.dart';
 import 'env.dart';
-import 'game_shell.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'services/auth_service.dart';
 import 'services/supabase_secure_storage.dart';
@@ -63,6 +63,10 @@ class PartyCardGameApp extends StatefulWidget {
 }
 
 class _PartyCardGameAppState extends State<PartyCardGameApp> {
+  // Misma instancia para el listener de deep links de acá abajo Y para
+  // AuthGate (ver build()) — evita crear dos AuthService separados que de
+  // todas formas delegarían al mismo Supabase.instance.client.
+  late final AuthService _authService = widget.authService ?? AuthService();
   StreamSubscription<AuthState>? _authSubscription;
 
   @override
@@ -74,8 +78,7 @@ class _PartyCardGameAppState extends State<PartyCardGameApp> {
     // vino (confirmación de registro vs. recuperación de contraseña) usando
     // el AuthChangeEvent, sin parsear la URL a mano. Ver la explicación
     // completa en la respuesta donde se agregó este listener.
-    final authService = widget.authService ?? AuthService();
-    _authSubscription = authService.authStateChanges.listen((data) {
+    _authSubscription = _authService.authStateChanges.listen((data) {
       if (data.event == AuthChangeEvent.passwordRecovery) {
         rootNavigatorKey.currentState?.push(
           MaterialPageRoute(builder: (_) => const ResetPasswordScreen()),
@@ -105,8 +108,10 @@ class _PartyCardGameAppState extends State<PartyCardGameApp> {
         ),
         textTheme: GoogleFonts.poppinsTextTheme(),
       ),
-      home: const Scaffold(
-        body: GameShell(),
+      // Sin sesión activa, no se puede usar la app: AuthGate muestra
+      // LoginScreen en vez de GameShell hasta que haya una.
+      home: Scaffold(
+        body: AuthGate(authService: _authService),
       ),
     );
   }

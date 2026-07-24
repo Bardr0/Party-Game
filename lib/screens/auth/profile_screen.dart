@@ -5,17 +5,21 @@ import '../../services/profile_service.dart';
 import '../../theme.dart';
 import '../../widgets/entrance_animations.dart';
 import '../marketplace/blocked_users_screen.dart';
+import '../plans_screen.dart';
+import 'auth_text_field.dart';
+import 'auth_validators.dart';
 
 /// Pantalla de perfil: username, email y badge Premium/Gratis (leídos de
 /// `public.profiles` + `AuthService.currentUser`), botón "Cerrar sesión",
 /// acceso a "Cuentas bloqueadas" (ver/deshacer bloqueos de autores del
 /// marketplace — reemplaza el placeholder de "Mis colecciones publicadas",
-/// que todavía no se ha construido) y placeholder de "Suscripción premium"
-/// (Fase 8, pagos).
+/// que todavía no se ha construido) y acceso a "Suscripción premium"
+/// (PlansScreen).
 ///
-/// Solo debe llegarse acá con sesión activa: el punto de entrada (el ícono
-/// de perfil en CollectionsScreen) usa `requireAuth`, así que si no hay
-/// sesión se muestra LoginScreen en su lugar, nunca esta pantalla.
+/// Con el login obligatorio (ver `AuthGate`) siempre hay sesión activa para
+/// cuando se llega acá: el punto de entrada principal es el ícono 💳 de
+/// CollectionsScreen, que abre PlansScreen — esta pantalla se alcanza desde
+/// ahí ("Ver mi perfil"), no directo desde Colecciones.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, this.authService, this.profileService});
 
@@ -44,6 +48,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
     setState(() {
       _profileFuture = _profileService.fetchCurrentProfile();
     });
+  }
+
+  /// Abre el diálogo de edición y, si se guardó un nombre nuevo, vuelve a
+  /// pedir el perfil (más simple y menos propenso a errores que armar un
+  /// `Profile` actualizado a mano acá).
+  Future<void> _editUsername(Profile profile) async {
+    final changed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _EditUsernameDialog(
+        currentUsername: profile.username,
+        profileService: _profileService,
+      ),
+    );
+    if (changed == true) _retry();
   }
 
   Future<void> _signOut() async {
@@ -145,11 +163,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(
-                    child: Text(
-                      profile.username,
-                      style: PcgText.heading(size: 20),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            profile.username,
+                            style: PcgText.heading(size: 20),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          key: const Key('editUsernameButton'),
+                          onTap: () => _editUsername(profile),
+                          child: Text(
+                            '✏️',
+                            style: TextStyle(fontSize: 16, color: PcgColors.ink.withValues(alpha: 0.6)),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -161,6 +194,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 email,
                 style: PcgText.body(size: 14, color: PcgColors.ink.withValues(alpha: 0.6)),
               ),
+              if (profile.createdAt != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'Miembro desde ${_formatDate(profile.createdAt!)}',
+                  style: PcgText.body(size: 12, color: PcgColors.ink.withValues(alpha: 0.45)),
+                ),
+              ],
             ],
           ),
         ),
@@ -173,9 +213,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ),
         const SizedBox(height: 16),
-        const _PlaceholderSection(
+        _NavigableSection(
           title: 'Suscripción premium',
-          subtitle: 'Disponible próximamente',
+          subtitle: 'Ver planes disponibles',
+          onTap: () => Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const PlansScreen()),
+          ),
         ),
         const SizedBox(height: 28),
         PillButton(
@@ -186,6 +229,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
       ],
     );
+  }
+
+  String _formatDate(DateTime date) {
+    return '${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}';
   }
 }
 
@@ -256,31 +303,103 @@ class _NavigableSection extends StatelessWidget {
   }
 }
 
-/// Placeholder de una sección todavía no construida (marketplace / pagos).
-class _PlaceholderSection extends StatelessWidget {
-  const _PlaceholderSection({required this.title, required this.subtitle});
+/// Diálogo para editar el nombre de usuario. `pop(true)` si se guardó un
+/// cambio real (para que ProfileScreen sepa que debe refrescar); `pop(false)`
+/// o `pop()` (botón atrás) si se canceló o si el nombre no cambió.
+class _EditUsernameDialog extends StatefulWidget {
+  const _EditUsernameDialog({required this.currentUsername, required this.profileService});
 
-  final String title;
-  final String subtitle;
+  final String currentUsername;
+  final ProfileService profileService;
+
+  @override
+  State<_EditUsernameDialog> createState() => _EditUsernameDialogState();
+}
+
+class _EditUsernameDialogState extends State<_EditUsernameDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _controller = TextEditingController(text: widget.currentUsername);
+
+  bool _saving = false;
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
+
+    final newUsername = _controller.text.trim();
+    if (newUsername == widget.currentUsername) {
+      Navigator.of(context).pop(false);
+      return;
+    }
+
+    setState(() {
+      _saving = true;
+      _errorMessage = null;
+    });
+
+    try {
+      await widget.profileService.updateUsername(newUsername);
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } on UsernameTakenException {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMessage = 'Ese nombre de usuario ya está en uso. Elige otro.';
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _saving = false;
+        _errorMessage = 'No se pudo actualizar. Revisa tu conexión e intenta de nuevo.';
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: PcgColors.white,
-        border: Border.all(color: PcgColors.ink, width: 2),
-        borderRadius: BorderRadius.circular(16),
+    return AlertDialog(
+      title: const Text('Editar nombre de usuario'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AuthTextField(
+              controller: _controller,
+              hintText: 'sin_espacios123',
+              textInputAction: TextInputAction.done,
+              validator: validateUsername,
+              onSubmitted: (_) => _submit(),
+            ),
+            if (_errorMessage != null) ...[
+              const SizedBox(height: 10),
+              Text(
+                _errorMessage!,
+                style: PcgText.body(size: 13, color: PcgColors.primary, weight: FontWeight.w600),
+              ),
+            ],
+          ],
+        ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: PcgText.body(size: 15, weight: FontWeight.w700)),
-          const SizedBox(height: 4),
-          Text(subtitle, style: PcgText.body(size: 13, color: PcgColors.ink.withValues(alpha: 0.5))),
-        ],
-      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: const Text('Cancelar'),
+        ),
+        FilledButton(
+          onPressed: _saving ? null : _submit,
+          child: Text(_saving ? 'Guardando...' : 'Guardar'),
+        ),
+      ],
     );
   }
 }
