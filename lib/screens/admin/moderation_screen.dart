@@ -2,8 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../../services/moderation_service.dart';
 
-/// Herramienta interna de moderación: lista las colecciones `pending` del
-/// marketplace y permite aprobar/rechazar.
+/// Herramienta interna de moderación: la sección principal ahora es
+/// "Más reportadas" (moderación reactiva — las colecciones se publican
+/// automáticamente en `approved`, ver `MarketplaceService.publishCollection`,
+/// así que la revisión pasa a ser sobre lo que la comunidad ya reportó, no
+/// sobre lo que espera aprobación previa). La sección "Pendientes" se deja
+/// abajo por compatibilidad, aunque en el flujo normal debería quedar
+/// siempre vacía.
 ///
 /// A propósito, NO usa PcgColors/PillButton/el theme "punchy" del resto de
 /// la app ni tiene ningún pulido visual — es una herramienta de uso interno,
@@ -42,6 +47,11 @@ class _ModerationScreenState extends State<ModerationScreen> {
   List<PendingCollection> _collections = const [];
   final Set<String> _processingIds = {};
 
+  bool _loadingReported = false;
+  String? _reportedErrorMessage;
+  List<ReportedCollection> _reportedCollections = const [];
+  final Set<String> _processingReportedIds = {};
+
   @override
   void initState() {
     super.initState();
@@ -55,7 +65,9 @@ class _ModerationScreenState extends State<ModerationScreen> {
       _isAdmin = isAdmin;
       _checkingAccess = false;
     });
-    if (isAdmin) await _loadCollections();
+    if (isAdmin) {
+      await Future.wait([_loadCollections(), _loadReportedCollections()]);
+    }
   }
 
   Future<void> _loadCollections() async {
@@ -79,6 +91,27 @@ class _ModerationScreenState extends State<ModerationScreen> {
     }
   }
 
+  Future<void> _loadReportedCollections() async {
+    setState(() {
+      _loadingReported = true;
+      _reportedErrorMessage = null;
+    });
+    try {
+      final collections = await _service.fetchMostReportedCollections();
+      if (!mounted) return;
+      setState(() {
+        _reportedCollections = collections;
+        _loadingReported = false;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _reportedErrorMessage = 'Error al cargar colecciones reportadas: $error';
+        _loadingReported = false;
+      });
+    }
+  }
+
   Future<void> _resolve(PendingCollection collection, {required bool approve}) async {
     setState(() => _processingIds.add(collection.id));
     try {
@@ -95,6 +128,28 @@ class _ModerationScreenState extends State<ModerationScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _processingIds.remove(collection.id));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $error')),
+      );
+    }
+  }
+
+  Future<void> _resolveReported(ReportedCollection collection, {required bool reject}) async {
+    setState(() => _processingReportedIds.add(collection.id));
+    try {
+      if (reject) {
+        await _service.reject(collection.id);
+      } else {
+        await _service.dismissReports(collection.id);
+      }
+      if (!mounted) return;
+      setState(() {
+        _reportedCollections = _reportedCollections.where((c) => c.id != collection.id).toList();
+        _processingReportedIds.remove(collection.id);
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _processingReportedIds.remove(collection.id));
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $error')),
       );
@@ -125,34 +180,163 @@ class _ModerationScreenState extends State<ModerationScreen> {
         ),
       );
     }
+    return RefreshIndicator(
+      onRefresh: () => Future.wait([_loadCollections(), _loadReportedCollections()]),
+      child: ListView(
+        padding: const EdgeInsets.all(12),
+        children: [
+          const Text(
+            'Más reportadas',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Colecciones ya publicadas con reportes abiertos. Revisá y '
+            'rechazá si corresponde, o descartá los reportes si no.',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          const SizedBox(height: 12),
+          _buildReportedSection(),
+          const SizedBox(height: 32),
+          const Divider(),
+          const SizedBox(height: 8),
+          const Text(
+            'Pendientes',
+            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Debería estar siempre vacío: las colecciones se publican '
+            'automáticamente. Se deja por compatibilidad.',
+            style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+          const SizedBox(height: 12),
+          _buildPendingSection(),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildReportedSection() {
+    if (_loadingReported) {
+      return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
+    }
+    if (_reportedErrorMessage != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_reportedErrorMessage!),
+          const SizedBox(height: 8),
+          ElevatedButton(onPressed: _loadReportedCollections, child: const Text('Reintentar')),
+        ],
+      );
+    }
+    if (_reportedCollections.isEmpty) {
+      return const Text('No hay colecciones con reportes abiertos.');
+    }
+    return Column(
+      children: [
+        for (final collection in _reportedCollections) ...[
+          _buildReportedCard(collection),
+          const Divider(height: 24),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildPendingSection() {
     if (_loadingCollections) {
-      return const Center(child: CircularProgressIndicator());
+      return const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()));
     }
     if (_errorMessage != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(_errorMessage!, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              ElevatedButton(onPressed: _loadCollections, child: const Text('Reintentar')),
-            ],
-          ),
-        ),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_errorMessage!),
+          const SizedBox(height: 8),
+          ElevatedButton(onPressed: _loadCollections, child: const Text('Reintentar')),
+        ],
       );
     }
     if (_collections.isEmpty) {
-      return const Center(child: Text('No hay colecciones pendientes.'));
+      return const Text('No hay colecciones pendientes.');
     }
-    return RefreshIndicator(
-      onRefresh: _loadCollections,
-      child: ListView.separated(
+    return Column(
+      children: [
+        for (final collection in _collections) ...[
+          _buildCollectionCard(collection),
+          const Divider(height: 24),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildReportedCard(ReportedCollection collection) {
+    final isProcessing = _processingReportedIds.contains(collection.id);
+    final reasonCounts = <String, int>{};
+    for (final reason in collection.reasons) {
+      reasonCounts[reason] = (reasonCounts[reason] ?? 0) + 1;
+    }
+    return Card(
+      child: Padding(
         padding: const EdgeInsets.all(12),
-        itemCount: _collections.length,
-        separatorBuilder: (_, __) => const Divider(height: 24),
-        itemBuilder: (context, index) => _buildCollectionCard(_collections[index]),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(collection.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      Text(
+                        'por ${collection.authorUsername}',
+                        style: const TextStyle(fontSize: 12, color: Colors.grey),
+                      ),
+                    ],
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(999)),
+                  child: Text(
+                    '${collection.openReportCount} reporte${collection.openReportCount == 1 ? '' : 's'}',
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final entry in reasonCounts.entries)
+              Padding(
+                padding: const EdgeInsets.only(left: 8, top: 2),
+                child: Text('• ${entry.key}${entry.value > 1 ? ' (x${entry.value})' : ''}', style: const TextStyle(fontSize: 13)),
+              ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: ElevatedButton(
+                    key: Key('dismiss_${collection.id}'),
+                    onPressed: isProcessing ? null : () => _resolveReported(collection, reject: false),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.grey, foregroundColor: Colors.white),
+                    child: Text(isProcessing ? '...' : 'Descartar reportes'),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: ElevatedButton(
+                    key: Key('rejectReported_${collection.id}'),
+                    onPressed: isProcessing ? null : () => _resolveReported(collection, reject: true),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white),
+                    child: Text(isProcessing ? '...' : 'Rechazar colección'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

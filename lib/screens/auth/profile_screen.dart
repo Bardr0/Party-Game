@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../services/auth_error_messages.dart';
 import '../../services/auth_service.dart';
 import '../../services/profile_service.dart';
 import '../../theme.dart';
@@ -37,6 +38,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Future<Profile>? _profileFuture;
   bool _signingOut = false;
+  bool _deletingAccount = false;
 
   @override
   void initState() {
@@ -77,6 +79,67 @@ class _ProfileScreenState extends State<ProfileScreen> {
     // Vuelve a la pantalla principal del juego, sin importar desde qué
     // pantalla se haya llegado hasta acá (Colecciones, Login, etc.).
     Navigator.of(context).popUntil((route) => route.isFirst);
+  }
+
+  Future<void> _confirmDeleteAccount() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Borrar cuenta'),
+        content: const Text(
+          'Esta acción es permanente y no se puede deshacer. Al borrar tu '
+          'cuenta se elimina:\n\n'
+          '• Todas tus colecciones publicadas en el marketplace (quien ya '
+          'las haya descargado conserva su copia local, pero dejan de estar '
+          'disponibles para nuevas descargas)\n'
+          '• Tu historial de descargas y calificaciones\n'
+          '• Tus bloqueos de otros autores\n'
+          '• Tu perfil y tus credenciales de acceso\n\n'
+          '¿Seguro que quieres continuar?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: PcgColors.primary),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Borrar cuenta'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _deletingAccount = true);
+    try {
+      await _authService.deleteAccount();
+      try {
+        await _authService.signOut();
+      } catch (_) {
+        // Best-effort, mismo motivo que en _signOut: la cuenta ya se borró
+        // del lado del servidor, solo falta limpiar la sesión local.
+      }
+      if (!mounted) return;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _deletingAccount = false);
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('No se pudo borrar la cuenta'),
+          content: Text(friendlyAuthError(error)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Entendido'),
+            ),
+          ],
+        ),
+      );
+    }
   }
 
   @override
@@ -226,6 +289,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
           label: _signingOut ? 'Cerrando sesión...' : 'Cerrar sesión',
           onPressed: _signingOut ? null : _signOut,
           background: PcgColors.primary,
+        ),
+        const SizedBox(height: 16),
+        Center(
+          child: TextButton(
+            key: const Key('deleteAccountButton'),
+            onPressed: _deletingAccount ? null : _confirmDeleteAccount,
+            child: Text(
+              _deletingAccount ? 'Borrando cuenta...' : 'Borrar mi cuenta',
+              style: PcgText.body(size: 13, color: PcgColors.primary, weight: FontWeight.w600),
+            ),
+          ),
         ),
       ],
     );

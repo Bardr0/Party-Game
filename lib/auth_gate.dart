@@ -31,15 +31,24 @@ class _AuthGateState extends State<AuthGate> {
   late final AuthService _authService = widget.authService ?? AuthService();
   late final StreamSubscription<AuthState> _subscription;
   late bool _hasSession;
+  String? _userId;
 
   @override
   void initState() {
     super.initState();
     _hasSession = _authService.currentSession != null;
+    // `currentSession?.user.id`, no `currentUser?.id`: deben ser
+    // equivalentes en el SDK real, pero solo el primero refleja
+    // consistentemente la sesión inyectada en los fakes de test.
+    _userId = _authService.currentSession?.user.id;
     _subscription = _authService.authStateChanges.listen((data) {
       final hasSession = data.session != null;
-      if (hasSession != _hasSession) {
-        setState(() => _hasSession = hasSession);
+      final userId = data.session?.user.id;
+      if (hasSession != _hasSession || userId != _userId) {
+        setState(() {
+          _hasSession = hasSession;
+          _userId = userId;
+        });
       }
     });
   }
@@ -52,6 +61,13 @@ class _AuthGateState extends State<AuthGate> {
 
   @override
   Widget build(BuildContext context) {
-    return _hasSession ? const GameShell() : const LoginScreen();
+    final userId = _userId;
+    if (!_hasSession || userId == null) return const LoginScreen();
+    // `ValueKey(userId)` fuerza a Flutter a destruir y reconstruir GameShell
+    // por completo si el usuario cambia (cerrar sesión + entrar con otra
+    // cuenta sin pasar por un frame intermedio sin sesión, caso raro pero
+    // posible) — sin esto, GameShell podría reusar su State ya cargado con
+    // los datos locales (jugadores, colecciones) de la cuenta anterior.
+    return GameShell(key: ValueKey(userId), userId: userId);
   }
 }

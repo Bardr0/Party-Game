@@ -46,6 +46,20 @@ class AuthService {
     return _client.auth.signOut();
   }
 
+  /// Borra la cuenta actual de forma permanente, vía la función
+  /// `delete_own_account` (SECURITY DEFINER, ver migración): un usuario
+  /// normal no puede hacer DELETE directo sobre `auth.users`. Cascadea a
+  /// `profiles` y desde ahí a colecciones publicadas, descargas,
+  /// calificaciones, compras y bloqueos — ver el comentario de esa
+  /// migración para el detalle completo de qué se borra.
+  ///
+  /// No cierra la sesión local por su cuenta: el llamador debe hacerlo
+  /// después (el JWT ya emitido sigue siendo válido criptográficamente
+  /// hasta que expira, aunque el usuario ya no exista en la base).
+  Future<void> deleteAccount() {
+    return _client.rpc('delete_own_account');
+  }
+
   /// Envía el correo de recuperación. Por diseño de Supabase, esto no revela
   /// si la cuenta existe o no (siempre "éxito" desde la perspectiva del
   /// llamador) — la UI no debe agregar ninguna distinción propia sobre eso.

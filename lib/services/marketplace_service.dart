@@ -466,8 +466,11 @@ class MarketplaceService {
     await _client.functions.invoke('record_download', body: {'collection_id': collectionId});
   }
 
-  /// Publica [pack] al marketplace con `status = 'pending'` (queda en
-  /// revisión, no visible como publicada todavía).
+  /// Publica [pack] al marketplace con `status = 'approved'`: queda visible
+  /// de inmediato en el marketplace, sin revisión previa. La moderación acá
+  /// es reactiva, no preventiva: `ModerationScreen` deja ver las
+  /// colecciones con más reportes abiertos para que un admin decida si hay
+  /// que rechazarlas después de publicadas (ver `ModerationService`).
   ///
   /// Requiere sesión activa — se espera que el llamador ya haya pasado por
   /// `requireAuth` antes de invocar esto. Requiere también que [pack] tenga
@@ -483,7 +486,12 @@ class MarketplaceService {
   /// uuids nuevos acá mismo (client-side, antes de insertar) para poder
   /// remapear `cancelsCardId` -> `cancels_card_id` en un solo insert, sin
   /// depender del orden de las filas devueltas por Postgrest.
-  Future<void> publishCollection(
+  ///
+  /// Devuelve el `id` de la fila creada en `marketplace_collections`, para
+  /// que el llamador lo guarde en `CollectionPack.marketplaceCollectionId`
+  /// y así evitar publicar la misma colección local dos veces (ver
+  /// `PackDetailScreen`/`GameShell._onCollectionPublished`).
+  Future<String> publishCollection(
     CollectionPack pack, {
     required int categoryId,
     required String language,
@@ -519,7 +527,9 @@ class MarketplaceService {
         'language': language,
         'category_id': categoryId,
         'age_rating': ageRating,
-        'status': 'pending',
+        // Auto-aprobada: moderación reactiva por reportes, no revisión
+        // previa (ver doc de este método).
+        'status': 'approved',
       });
     } catch (error) {
       if (coverImageUrl != null) await _safeRemoveCover(coverPath);
@@ -553,6 +563,8 @@ class MarketplaceService {
       if (coverImageUrl != null) await _safeRemoveCover(coverPath);
       rethrow;
     }
+
+    return collectionId;
   }
 
   Future<String> _uploadCover({required String path, required Uint8List bytes}) async {

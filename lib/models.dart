@@ -165,6 +165,7 @@ class CollectionPack {
     bool? breakSelected,
     List<PackCard>? cards,
     int? categoryId,
+    String? marketplaceCollectionId,
   }) {
     return CollectionPack(
       id: id,
@@ -176,7 +177,7 @@ class CollectionPack {
       isDefault: isDefault,
       cards: cards ?? this.cards,
       ruleMechanic: ruleMechanic,
-      marketplaceCollectionId: marketplaceCollectionId,
+      marketplaceCollectionId: marketplaceCollectionId ?? this.marketplaceCollectionId,
       categoryId: categoryId ?? this.categoryId,
       language: language,
       ratingAvg: ratingAvg,

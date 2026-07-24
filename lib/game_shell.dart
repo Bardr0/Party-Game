@@ -34,7 +34,14 @@ class _PackBag {
 /// del prototipo HTML): pantalla activa, jugadores, colecciones, partida en
 /// curso y snapshots de normal/break.
 class GameShell extends StatefulWidget {
-  const GameShell({super.key, this.ratingService});
+  const GameShell({super.key, required this.userId, this.ratingService});
+
+  /// Id de la cuenta actualmente autenticada (`AuthGate` solo construye
+  /// `GameShell` cuando hay sesión, así que esto siempre viene de un
+  /// usuario real). Se usa para que el estado local (jugadores, colecciones
+  /// creadas/instaladas) se guarde por cuenta — ver `_storageKey` — y no se
+  /// filtre entre distintas cuentas que usan el mismo dispositivo.
+  final String userId;
 
   /// Inyectable para tests; en la app real usa el `RatingService()` por
   /// defecto (evita construirlo antes de tiempo — ver
@@ -47,7 +54,11 @@ class GameShell extends StatefulWidget {
 }
 
 class _GameShellState extends State<GameShell> {
-  static const _storageKey = 'pcg_flutter_state_v2';
+  /// Clave de SharedPreferences por cuenta: antes era una constante global
+  /// compartida por todo el dispositivo, así que cambiar de cuenta dejaba
+  /// ver los jugadores/colecciones locales de la cuenta anterior. Cada
+  /// usuario ahora tiene su propio balde de estado guardado.
+  String get _storageKey => 'pcg_flutter_state_v2_${widget.userId}';
   static const _ruleCancellationThreshold = 40;
   final math.Random _random = math.Random();
   late final RatingService _ratingService = widget.ratingService ?? RatingService();
@@ -581,6 +592,20 @@ class _GameShellState extends State<GameShell> {
     unawaited(_persist());
   }
 
+  /// Guarda el id de `marketplace_collections` recién creado en el pack
+  /// local correspondiente (ver `PackDetailScreen.onPublished`), para que
+  /// `_canPublish` de esa pantalla bloquee una segunda publicación de la
+  /// misma colección.
+  void _onCollectionPublished(String localPackId, String marketplaceCollectionId) {
+    setState(() {
+      _packs = _packs.map((p) {
+        if (p.id != localPackId) return p;
+        return p.copyWith(marketplaceCollectionId: marketplaceCollectionId);
+      }).toList();
+    });
+    unawaited(_persist());
+  }
+
   void _saveCard({required String text, required CardType type, String? ruleName}) {
     final trimmed = text.trim();
     if (trimmed.isEmpty) return;
@@ -1059,6 +1084,7 @@ class _GameShellState extends State<GameShell> {
             onToggleCard: _toggleCardActive,
             onDeleteCard: _deleteCard,
             onAddCard: _openNewCardForm,
+            onPublished: _onCollectionPublished,
           );
         }
         break;

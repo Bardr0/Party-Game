@@ -37,6 +37,9 @@ class FakeAuthService implements AuthService {
   Future<void> signOut() => throw UnimplementedError();
 
   @override
+  Future<void> deleteAccount() => throw UnimplementedError();
+
+  @override
   Future<void> resetPasswordForEmail(String email) => throw UnimplementedError();
 
   @override

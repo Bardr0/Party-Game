@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../models.dart';
@@ -9,8 +11,8 @@ import '../theme.dart';
 /// Detalle de una colección: lista de cartas con toggle activa/inactiva y
 /// borrado, calcado de la sección `isPackDetail` del HTML de referencia.
 /// También permite publicar la colección al marketplace de Supabase (ver
-/// [MarketplaceService]), si tiene al menos una carta activa y no es de
-/// fábrica.
+/// [MarketplaceService]), si tiene al menos una carta activa, no es de
+/// fábrica y no fue publicada ya antes (ver [CollectionPack.marketplaceCollectionId]).
 class PackDetailScreen extends StatefulWidget {
   const PackDetailScreen({
     super.key,
@@ -19,6 +21,7 @@ class PackDetailScreen extends StatefulWidget {
     required this.onToggleCard,
     required this.onDeleteCard,
     required this.onAddCard,
+    required this.onPublished,
     this.marketplaceService,
   });
 
@@ -27,6 +30,14 @@ class PackDetailScreen extends StatefulWidget {
   final ValueChanged<String> onToggleCard;
   final ValueChanged<String> onDeleteCard;
   final VoidCallback onAddCard;
+
+  /// Se llama justo después de que `publishCollection` confirma que la
+  /// colección quedó creada en el servidor (antes de chequear `mounted`),
+  /// para que `GameShell` guarde el `marketplaceCollectionId` en el pack
+  /// local YA — así, aunque el usuario haya navegado lejos de esta pantalla
+  /// antes de ver el diálogo de confirmación, no queda ninguna ventana para
+  /// volver a publicar por error la misma colección dos veces.
+  final void Function(String localPackId, String marketplaceCollectionId) onPublished;
 
   /// Inyectable para tests; en la app real usa el `MarketplaceService()` por
   /// defecto.
@@ -42,6 +53,12 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
 
   bool _publishing = false;
 
+  /// Controla si se muestra el formulario de publicación (categoría/idioma/
+  /// age_rating + botón). Arranca colapsado: el usuario lo abre a propósito
+  /// con el botón de la esquina superior derecha, en vez de verlo siempre
+  /// desplegado apenas entra a la colección.
+  bool _showPublishSection = false;
+
   Future<List<MarketplaceCategory>>? _categoriesFuture;
   int? _selectedCategoryId;
   String _selectedLanguage = 'es';
@@ -49,7 +66,13 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
 
   CollectionPack get pack => widget.pack;
 
-  bool get _canPublish => !pack.isDefault && pack.cards.any((c) => c.active);
+  /// Ya publicada (o descargada del marketplace, que también trae
+  /// `marketplaceCollectionId`): no se puede volver a publicar la misma
+  /// colección — evita crear una segunda fila en `marketplace_collections`
+  /// para lo que ya es, conceptualmente, la misma colección.
+  bool get _alreadyPublished => pack.marketplaceCollectionId != null;
+
+  bool get _canPublish => !pack.isDefault && !_alreadyPublished && pack.cards.any((c) => c.active);
 
   /// El botón "Publicar" solo se habilita con categoría Y clasificación de
   /// edad elegidas (punto 5 del pedido) — el idioma ya arranca con un valor
@@ -90,21 +113,56 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
     requireAuth(context, _publish);
   }
 
+  /// Tiempo máximo de espera para el intento de publicar. Sin esto, un
+  /// request colgado (red lenta, subida de portada trabada) deja el botón
+  /// en "Publicando..." indefinidamente sin ningún mensaje — el usuario no
+  /// tiene forma de saber si de verdad falló o solo está tardando, y termina
+  /// sin saber si puede reintentar o no.
+  static const _publishTimeout = Duration(seconds: 45);
+
   Future<void> _publish() async {
     setState(() => _publishing = true);
 
+    final publishFuture = _marketplaceService.publishCollection(
+      pack,
+      categoryId: _selectedCategoryId!,
+      language: _selectedLanguage,
+      ageRating: _selectedAgeRating!,
+    );
+
+    // Enganchado aparte del `await` de abajo (que tiene timeout): los
+    // Future de Dart no se cancelan, así que si la operación real en el
+    // servidor termina DESPUÉS de que la UI ya se rindió esperando, esto
+    // igual guarda el id y bloquea una republicación — sin esto, un
+    // publish "lento pero exitoso" podía terminar duplicado si el usuario,
+    // tras ver el mensaje de timeout, reintentaba.
+    unawaited(
+      publishFuture.then(
+        (marketplaceCollectionId) => widget.onPublished(pack.id, marketplaceCollectionId),
+        onError: (_) {},
+      ),
+    );
+
     try {
-      await _marketplaceService.publishCollection(
-        pack,
-        categoryId: _selectedCategoryId!,
-        language: _selectedLanguage,
-        ageRating: _selectedAgeRating!,
+      // El id ya se guarda vía el `.then()` de arriba; acá solo importa
+      // esperar a que termine (o se agote el tiempo) para decidir qué
+      // diálogo mostrar.
+      await publishFuture.timeout(_publishTimeout);
+      if (!mounted) return;
+      setState(() => _showPublishSection = false);
+      await _showResultDialog(
+        title: '¡Publicada!',
+        message: 'Tu colección ya está disponible en el marketplace para '
+            'que otros la descarguen.',
       );
+    } on TimeoutException {
       if (!mounted) return;
       await _showResultDialog(
-        title: '¡Listo!',
-        message: 'Tu colección fue enviada y está en revisión. '
-            'Te avisaremos cuando esté disponible en el marketplace.',
+        title: 'Esto está tardando demasiado',
+        message: 'Se agotó el tiempo de espera, pero la operación puede '
+            'seguir en curso en el servidor. Si de verdad se publicó, el '
+            'botón de publicar va a dejar de aparecer en esta colección — '
+            'no hace falta reintentar.',
       );
     } catch (error) {
       if (!mounted) return;
@@ -156,6 +214,29 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
                   style: PcgText.heading(size: 22),
                 ),
               ),
+              if (_canPublish)
+                RoundIconButton(
+                  key: const Key('togglePublishSectionButton'),
+                  icon: '🛍️',
+                  onPressed: () => setState(() => _showPublishSection = !_showPublishSection),
+                )
+              else if (_alreadyPublished)
+                // No hay botón para republicar (a propósito): esto es lo
+                // único que indica por qué desapareció, para que no
+                // parezca que "el botón de publicar dejó de funcionar".
+                Container(
+                  key: const Key('alreadyPublishedBadge'),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: PcgColors.success,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: PcgColors.ink, width: 2),
+                  ),
+                  child: Text(
+                    '✓ Publicada',
+                    style: PcgText.body(size: 12, color: PcgColors.cream, weight: FontWeight.w700),
+                  ),
+                ),
             ],
           ),
         ),
@@ -163,7 +244,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
           child: ListView(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
             children: [
-              if (_canPublish) ...[
+              if (_canPublish && _showPublishSection) ...[
                 _buildPublishSection(context),
                 const SizedBox(height: 16),
               ],
