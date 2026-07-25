@@ -82,7 +82,7 @@ class _PlansScreenState extends State<PlansScreen> {
                 const SizedBox(height: 8),
                 GestureDetector(
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const ProfileScreen()),
+                    phoneFrameRoute((_) => const ProfileScreen()),
                   ),
                   child: Text(
                     'Ver mi perfil →',

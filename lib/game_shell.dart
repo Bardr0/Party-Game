@@ -100,6 +100,10 @@ class _GameShellState extends State<GameShell> {
   Future<void> _bootstrap() async {
     final prefs = await SharedPreferences.getInstance();
     final raw = prefs.getString(_storageKey);
+    debugPrint(
+      '[GameShell] userId=${widget.userId} storageKey=$_storageKey '
+      'raw=${raw == null ? "null" : "${raw.length} chars"}',
+    );
     var loadedFromStorage = false;
     var breakDefaultsMigrated = false;
     var categoriesMigrated = false;
@@ -108,17 +112,28 @@ class _GameShellState extends State<GameShell> {
       try {
         final decoded = jsonDecode(raw);
         if (decoded is Map<String, dynamic>) {
-          _players = (decoded['players'] as List<dynamic>? ?? const [])
-              .whereType<Map<String, dynamic>>()
-              .map(Player.fromJson)
-              .toList();
-          _packs = (decoded['packs'] as List<dynamic>? ?? const [])
+          final decodedPacks = (decoded['packs'] as List<dynamic>? ?? const [])
               .whereType<Map<String, dynamic>>()
               .map(CollectionPack.fromJson)
               .toList();
-          loadedFromStorage = _packs.isNotEmpty;
-          breakDefaultsMigrated = decoded['breakDefaultsMigrated'] as bool? ?? false;
-          categoriesMigrated = decoded['categoriesMigrated'] as bool? ?? false;
+          // `_players` SOLO se toma del storage cuando también hay colecciones
+          // guardadas válidas (`loadedFromStorage`) — antes se asignaba apenas
+          // `raw != null`, sin importar si `decodedPacks` resultaba vacío. Con
+          // eso, si el blob guardado tenía colecciones vacías (dato corrupto o
+          // caso límite) por algún motivo, los jugadores de ESE MISMO blob
+          // sobrevivían mientras las colecciones se re-sembraban desde cero
+          // más abajo — quedaban desincronizados entre sí en vez de
+          // reiniciarse juntos como una sola unidad de estado por cuenta.
+          loadedFromStorage = decodedPacks.isNotEmpty;
+          if (loadedFromStorage) {
+            _packs = decodedPacks;
+            _players = (decoded['players'] as List<dynamic>? ?? const [])
+                .whereType<Map<String, dynamic>>()
+                .map(Player.fromJson)
+                .toList();
+            breakDefaultsMigrated = decoded['breakDefaultsMigrated'] as bool? ?? false;
+            categoriesMigrated = decoded['categoriesMigrated'] as bool? ?? false;
+          }
         }
       } catch (_) {
         // Estado corrupto: se ignora y se recarga desde las colecciones por defecto.
@@ -126,6 +141,9 @@ class _GameShellState extends State<GameShell> {
     }
 
     if (!loadedFromStorage) {
+      // Cuenta sin estado guardado todavía (o con datos corruptos/inválidos):
+      // arranca 100% limpia — sin jugadores (`_players` ya es `<Player>[]`
+      // por default) y con las colecciones de fábrica.
       final parsed = await _loadDefaultCollections();
       _packs = [...(parsed.isNotEmpty ? parsed : _seedPacks()), _reglasPack()];
     } else {
@@ -157,6 +175,11 @@ class _GameShellState extends State<GameShell> {
       }
     }
 
+    debugPrint(
+      '[GameShell] userId=${widget.userId} listo: '
+      '${_players.length} jugadores, ${_packs.length} colecciones '
+      '(${_packs.where((p) => !p.isDefault && !p.ruleMechanic).length} creadas por el usuario)',
+    );
     if (!mounted) return;
     setState(() => _loaded = true);
     unawaited(_persist());
@@ -549,6 +572,10 @@ class _GameShellState extends State<GameShell> {
       // calificarla al terminar una partida que la haya usado (ver
       // _maybePromptRatings) — las de fábrica/creadas localmente no tienen esto.
       marketplaceCollectionId: detail.id,
+      // Dueño real de la fila remota (puede ser otra cuenta, o la propia si
+      // el usuario descarga su propia publicación) — ver doc de
+      // `CollectionPack.marketplaceOwnerId`.
+      marketplaceOwnerId: detail.ownerId,
       // Categoría/idioma/rating reales de la fila remota, para que el
       // filtro de CollectionsScreen y el badge informativo de rating
       // funcionen también sobre colecciones descargadas.
@@ -600,8 +627,37 @@ class _GameShellState extends State<GameShell> {
     setState(() {
       _packs = _packs.map((p) {
         if (p.id != localPackId) return p;
-        return p.copyWith(marketplaceCollectionId: marketplaceCollectionId);
+        // El dueño es siempre el propio usuario: publicar solo puede hacerse
+        // sobre colecciones locales propias.
+        return p.copyWith(marketplaceCollectionId: marketplaceCollectionId, marketplaceOwnerId: widget.userId);
       }).toList();
+    });
+    unawaited(_persist());
+  }
+
+  /// Contraparte de [_onCollectionPublished]: se llama cuando el usuario
+  /// borra su colección del marketplace desde `PackDetailScreen` (ver
+  /// `MarketplaceService.deleteCollection`). La colección local sigue
+  /// existiendo tal cual, solo deja de estar vinculada/publicada.
+  void _onCollectionUnpublished(String localPackId) {
+    setState(() {
+      _packs = _packs.map((p) => p.id == localPackId ? p.unpublishFromMarketplace() : p).toList();
+    });
+    unawaited(_persist());
+  }
+
+  /// Misma idea que [_onCollectionUnpublished], pero para cuando el borrado
+  /// se dispara desde `MarketplaceScreen`/`MarketplaceDetailScreen` (que solo
+  /// conocen el id REMOTO de `marketplace_collections`, no el id local del
+  /// pack) — busca por [marketplaceCollectionId] en vez de por id local. Si
+  /// esta cuenta no tiene esa colección descargada/publicada localmente, no
+  /// hace nada (no es un error: es normal borrar una publicación sin tenerla
+  /// instalada en este mismo dispositivo).
+  void _onMarketplaceCollectionDeleted(String marketplaceCollectionId) {
+    setState(() {
+      _packs = _packs
+          .map((p) => p.marketplaceCollectionId == marketplaceCollectionId ? p.unpublishFromMarketplace() : p)
+          .toList();
     });
     unawaited(_persist());
   }
@@ -978,10 +1034,16 @@ class _GameShellState extends State<GameShell> {
   /// colección a la vez, secuencialmente— cualquier colección descargada del
   /// marketplace (`marketplaceCollectionId != null`) que haya participado.
   /// Las de fábrica y las creadas localmente no tienen ese id, así que nunca
-  /// se les ofrece calificar.
+  /// se les ofrece calificar. Tampoco se ofrece calificar una colección
+  /// publicada por el propio usuario (`marketplaceOwnerId == widget.userId`)
+  /// aunque tenga el id vinculado: no tiene sentido que alguien califique su
+  /// propia publicación.
   Future<void> _maybePromptRatings() async {
     final packsToRate = _packs
-        .where((p) => _packIdsSeenThisSession.contains(p.id) && p.marketplaceCollectionId != null)
+        .where((p) =>
+            _packIdsSeenThisSession.contains(p.id) &&
+            p.marketplaceCollectionId != null &&
+            p.marketplaceOwnerId != widget.userId)
         .toList();
     _packIdsSeenThisSession.clear();
 
@@ -1052,6 +1114,7 @@ class _GameShellState extends State<GameShell> {
       case AppScreen.collections:
         content = CollectionsScreen(
           packs: _packs,
+          userId: widget.userId,
           onBack: _goPlayers,
           onToggleSelected: _toggleSelected,
           onToggleBreakSelected: _toggleBreakSelected,
@@ -1060,6 +1123,7 @@ class _GameShellState extends State<GameShell> {
           onNewPack: _openNewPackForm,
           onStartGame: _goSetup,
           onDownloadPack: _addDownloadedPack,
+          onMarketplaceCollectionDeleted: _onMarketplaceCollectionDeleted,
         );
         break;
 
@@ -1068,6 +1132,7 @@ class _GameShellState extends State<GameShell> {
         if (pack == null) {
           content = CollectionsScreen(
             packs: _packs,
+            userId: widget.userId,
             onBack: _goPlayers,
             onToggleSelected: _toggleSelected,
             onToggleBreakSelected: _toggleBreakSelected,
@@ -1076,15 +1141,18 @@ class _GameShellState extends State<GameShell> {
             onNewPack: _openNewPackForm,
             onStartGame: _goSetup,
             onDownloadPack: _addDownloadedPack,
+            onMarketplaceCollectionDeleted: _onMarketplaceCollectionDeleted,
           );
         } else {
           content = PackDetailScreen(
             pack: pack,
+            userId: widget.userId,
             onBack: _goCollections,
             onToggleCard: _toggleCardActive,
             onDeleteCard: _deleteCard,
             onAddCard: _openNewCardForm,
             onPublished: _onCollectionPublished,
+            onUnpublished: _onCollectionUnpublished,
           );
         }
         break;

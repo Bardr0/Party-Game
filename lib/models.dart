@@ -105,6 +105,7 @@ class CollectionPack {
     required this.cards,
     this.ruleMechanic = false,
     this.marketplaceCollectionId,
+    this.marketplaceOwnerId,
     this.categoryId,
     this.language = 'es',
     this.ratingAvg,
@@ -133,6 +134,16 @@ class CollectionPack {
   /// Se usa para saber a qué colecciones ofrecer calificar al terminar una
   /// partida (ver `GameShell._maybePromptRatings`).
   final String? marketplaceCollectionId;
+
+  /// Id de cuenta dueña de la fila de `marketplace_collections` referenciada
+  /// por [marketplaceCollectionId] (`null` si esta colección no tiene
+  /// vínculo con el marketplace). Al publicar, es el propio usuario; al
+  /// descargar, es `MarketplaceCollectionDetail.ownerId` (que puede ser
+  /// otra cuenta, o la propia si alguien descarga su propia publicación).
+  /// Sirve para no ofrecer calificar (`GameShell._maybePromptRatings`) ni
+  /// mostrar el botón de borrar del marketplace (`PackDetailScreen`) sobre
+  /// una colección que no es de otra persona.
+  final String? marketplaceOwnerId;
 
   /// Id de `categories` (mismo catálogo fijo que usa el marketplace) para
   /// poder filtrar las colecciones instaladas por categoría en
@@ -166,6 +177,7 @@ class CollectionPack {
     List<PackCard>? cards,
     int? categoryId,
     String? marketplaceCollectionId,
+    String? marketplaceOwnerId,
   }) {
     return CollectionPack(
       id: id,
@@ -178,9 +190,35 @@ class CollectionPack {
       cards: cards ?? this.cards,
       ruleMechanic: ruleMechanic,
       marketplaceCollectionId: marketplaceCollectionId ?? this.marketplaceCollectionId,
+      marketplaceOwnerId: marketplaceOwnerId ?? this.marketplaceOwnerId,
       categoryId: categoryId ?? this.categoryId,
       language: language,
       ratingAvg: ratingAvg,
+    );
+  }
+
+  /// Saca esta colección del marketplace en el modelo local (ver
+  /// `PackDetailScreen`/`MarketplaceService.deleteCollection`): a diferencia
+  /// de [copyWith] (que no puede volver a `null` un campo ya seteado, ver su
+  /// patrón `?? this.campo`), esto limpia explícitamente el vínculo con la
+  /// fila remota que se acaba de borrar — la colección local sigue existiendo
+  /// y jugándose igual, solo deja de estar publicada/vinculada.
+  CollectionPack unpublishFromMarketplace() {
+    return CollectionPack(
+      id: id,
+      name: name,
+      description: description,
+      coverImageBytes: coverImageBytes,
+      selected: selected,
+      breakSelected: breakSelected,
+      isDefault: isDefault,
+      cards: cards,
+      ruleMechanic: ruleMechanic,
+      marketplaceCollectionId: null,
+      marketplaceOwnerId: null,
+      categoryId: categoryId,
+      language: language,
+      ratingAvg: null,
     );
   }
 
@@ -200,6 +238,7 @@ class CollectionPack {
           .toList(),
       ruleMechanic: json['ruleMechanic'] as bool? ?? false,
       marketplaceCollectionId: json['marketplaceCollectionId'] as String?,
+      marketplaceOwnerId: json['marketplaceOwnerId'] as String?,
       categoryId: json['categoryId'] as int?,
       language: json['language'] as String? ?? 'es',
       ratingAvg: (json['ratingAvg'] as num?)?.toDouble(),
@@ -217,6 +256,7 @@ class CollectionPack {
         'cards': cards.map((card) => card.toJson()).toList(),
         'ruleMechanic': ruleMechanic,
         'marketplaceCollectionId': marketplaceCollectionId,
+        'marketplaceOwnerId': marketplaceOwnerId,
         'categoryId': categoryId,
         'language': language,
         'ratingAvg': ratingAvg,

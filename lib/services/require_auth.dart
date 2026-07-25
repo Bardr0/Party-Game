@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../screens/auth/login_screen.dart';
+import '../theme.dart';
 import 'auth_service.dart';
 
 /// Permite inyectar una verificación de sesión falsa en los tests, sin tener
@@ -41,7 +42,7 @@ Future<void> requireAuth(
   }
 
   final loggedIn = await Navigator.of(context).push<bool>(
-    MaterialPageRoute(builder: (_) => const LoginScreen()),
+    phoneFrameRoute((_) => const LoginScreen()),
   );
 
   if (!context.mounted) return;

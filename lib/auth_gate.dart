@@ -41,9 +41,14 @@ class _AuthGateState extends State<AuthGate> {
     // equivalentes en el SDK real, pero solo el primero refleja
     // consistentemente la sesión inyectada en los fakes de test.
     _userId = _authService.currentSession?.user.id;
+    debugPrint('[AuthGate] estado inicial: hasSession=$_hasSession userId=$_userId');
     _subscription = _authService.authStateChanges.listen((data) {
       final hasSession = data.session != null;
       final userId = data.session?.user.id;
+      debugPrint(
+        '[AuthGate] evento=${data.event} hasSession=$hasSession userId=$userId '
+        '(antes: hasSession=$_hasSession userId=$_userId)',
+      );
       if (hasSession != _hasSession || userId != _userId) {
         setState(() {
           _hasSession = hasSession;

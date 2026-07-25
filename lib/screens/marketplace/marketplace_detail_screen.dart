@@ -6,16 +6,24 @@ import 'package:http/http.dart' as http;
 
 import '../../services/marketplace_error_messages.dart';
 import '../../services/marketplace_service.dart';
+import '../../services/rating_service.dart';
 import '../../services/require_auth.dart';
 import '../../services/trust_safety_actions.dart';
 import '../../theme.dart';
 import '../../widgets/diagonal_stripes.dart';
 import '../../widgets/entrance_animations.dart';
+import '../../widgets/rating_dialog.dart';
 
 /// Detalle de una colección del marketplace: portada grande, autor,
 /// descripción completa, downloads/rating, y los botones "Descargar",
 /// "Reportar" y "Bloquear autor" (requisito de la política de UGC de
 /// Google Play, ver `trust_safety_actions.dart`).
+///
+/// Sobre la propia colección (`listing.ownerId == userId`) el header
+/// reemplaza "Reportar" por "Eliminar del marketplace" (no tiene sentido
+/// reportarse/bloquearse a uno mismo) y se oculta el botón "Calificar": no
+/// se puede calificar la propia publicación (ver `GameShell._maybePromptRatings`
+/// para la misma restricción tras jugar).
 ///
 /// "Descargar" (`requireAuth` de por medio):
 ///  1. Trae la colección + todas sus cartas en una sola query
@@ -30,25 +38,38 @@ import '../../widgets/entrance_animations.dart';
 ///  5. Muestra el mensaje de éxito y vuelve hasta la raíz del Navigator
 ///     (GameShell ya quedó mostrando CollectionsScreen).
 ///
-/// Si se bloquea al autor desde acá, se hace `pop(true)` (en vez del `pop()`
-/// normal del botón atrás) para que `MarketplaceScreen` sepa que debe
-/// refrescar el listado.
+/// Si se bloquea al autor o se elimina la colección desde acá, se hace
+/// `pop(true)` (en vez del `pop()` normal del botón atrás) para que
+/// `MarketplaceScreen` sepa que debe refrescar el listado.
 class MarketplaceDetailScreen extends StatefulWidget {
   const MarketplaceDetailScreen({
     super.key,
     required this.listing,
+    required this.userId,
     required this.onPackDownloaded,
+    required this.onCollectionDeleted,
     this.marketplaceService,
+    this.ratingService,
   });
 
   final MarketplaceListing listing;
 
+  /// Id de la cuenta actualmente autenticada — determina si `listing` es
+  /// propia (oculta "Calificar", cambia "Reportar" por "Eliminar").
+  final String userId;
+
   /// Ver `CollectionsScreen.onDownloadPack` / `GameShell._addDownloadedPack`.
   final void Function(MarketplaceCollectionDetail detail, Uint8List? coverImageBytes) onPackDownloaded;
 
-  /// Inyectable para tests; en la app real usa el `MarketplaceService()` por
-  /// defecto.
+  /// Se llama justo después de que `MarketplaceService.deleteCollection`
+  /// confirma sin error, para que `GameShell` limpie el vínculo con el
+  /// marketplace en la colección local correspondiente, si esta cuenta la
+  /// tiene descargada/publicada (ver `GameShell._onMarketplaceCollectionDeleted`).
+  final ValueChanged<String> onCollectionDeleted;
+
+  /// Inyectables para tests; en la app real usan sus defaults.
   final MarketplaceService? marketplaceService;
+  final RatingService? ratingService;
 
   @override
   State<MarketplaceDetailScreen> createState() => _MarketplaceDetailScreenState();
@@ -56,10 +77,14 @@ class MarketplaceDetailScreen extends StatefulWidget {
 
 class _MarketplaceDetailScreenState extends State<MarketplaceDetailScreen> {
   late final MarketplaceService _service = widget.marketplaceService ?? MarketplaceService();
+  late final RatingService _ratingService = widget.ratingService ?? RatingService();
 
   bool _downloading = false;
+  bool _deleting = false;
 
   MarketplaceListing get listing => widget.listing;
+
+  bool get _isOwnListing => listing.ownerId == widget.userId;
 
   void _onDownloadPressed() {
     requireAuth(context, _download);
@@ -131,6 +156,61 @@ class _MarketplaceDetailScreenState extends State<MarketplaceDetailScreen> {
     Navigator.of(context).pop(true);
   }
 
+  Future<void> _onRatePressed() {
+    return requireAuth(context, () async {
+      final result = await showRatingDialog(context, collectionName: listing.name);
+      if (result == null) return; // "Ahora no" o cerrado sin elegir.
+      if (!mounted) return;
+      try {
+        await _ratingService.upsertRating(
+          collectionId: listing.id,
+          score: result.score,
+          review: result.review,
+        );
+        if (!mounted) return;
+        await _showDialog(title: '¡Gracias!', message: 'Tu calificación se guardó.');
+      } catch (error) {
+        if (!mounted) return;
+        await _showDialog(title: 'No se pudo enviar tu calificación', message: friendlyMarketplaceError(error));
+      }
+    });
+  }
+
+  Future<void> _onDeletePressed() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar del marketplace'),
+        content: const Text(
+          'Nadie más va a poder descargarla ni calificarla, y sus descargas '
+          'y calificaciones ya hechas se van a perder. Tu copia local no se '
+          'toca: seguís pudiendo jugarla igual, y si querés podés volver a '
+          'publicarla más adelante.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Eliminar')),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+
+    setState(() => _deleting = true);
+    try {
+      await _service.deleteCollection(listing.id);
+      widget.onCollectionDeleted(listing.id);
+      if (!mounted) return;
+      // Refresca la grilla de MarketplaceScreen (mismo mecanismo que
+      // bloquear un autor) y vuelve directamente, sin diálogo de éxito
+      // intermedio: la colección ya desapareció de este mismo detalle.
+      Navigator.of(context).pop(true);
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _deleting = false);
+      await _showDialog(title: 'No se pudo eliminar', message: friendlyMarketplaceError(error));
+    }
+  }
+
   Future<void> _showDialog({required String title, required String message}) {
     return showDialog<void>(
       context: context,
@@ -166,7 +246,14 @@ class _MarketplaceDetailScreenState extends State<MarketplaceDetailScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              RoundIconButton(icon: '🚩', onPressed: _onReportPressed),
+              if (_isOwnListing)
+                RoundIconButton(
+                  key: const Key('deleteFromMarketplaceButton'),
+                  icon: _deleting ? '⏳' : '🗑',
+                  onPressed: _deleting ? () {} : _onDeletePressed,
+                )
+              else
+                RoundIconButton(icon: '🚩', onPressed: _onReportPressed),
             ],
           ),
         ),
@@ -201,13 +288,14 @@ class _MarketplaceDetailScreenState extends State<MarketplaceDetailScreen> {
                       style: PcgText.body(size: 14, color: PcgColors.ink.withValues(alpha: 0.6)),
                     ),
                   ),
-                  GestureDetector(
-                    onTap: _onBlockAuthorPressed,
-                    child: Text(
-                      'Bloquear autor',
-                      style: PcgText.body(size: 13, color: PcgColors.primary, weight: FontWeight.w600),
+                  if (!_isOwnListing)
+                    GestureDetector(
+                      onTap: _onBlockAuthorPressed,
+                      child: Text(
+                        'Bloquear autor',
+                        style: PcgText.body(size: 13, color: PcgColors.primary, weight: FontWeight.w600),
+                      ),
                     ),
-                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -238,6 +326,17 @@ class _MarketplaceDetailScreenState extends State<MarketplaceDetailScreen> {
                 onPressed: _downloading ? null : _onDownloadPressed,
                 background: PcgColors.success,
               ),
+              // No se puede calificar la propia publicación (mismo criterio
+              // que `GameShell._maybePromptRatings` tras jugar).
+              if (!_isOwnListing) ...[
+                const SizedBox(height: 12),
+                PillButton(
+                  key: const Key('rateCollectionButton'),
+                  label: 'Calificar',
+                  onPressed: _onRatePressed,
+                  background: PcgColors.tertiary,
+                ),
+              ],
             ],
           ),
         ),

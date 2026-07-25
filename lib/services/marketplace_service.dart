@@ -186,6 +186,7 @@ class MarketplaceCollectionDetail {
     required this.id,
     required this.name,
     required this.description,
+    required this.ownerId,
     required this.cards,
     required this.categoryId,
     required this.language,
@@ -196,6 +197,13 @@ class MarketplaceCollectionDetail {
   final String id;
   final String name;
   final String description;
+
+  /// Dueño real de la fila remota — se propaga a
+  /// `CollectionPack.marketplaceOwnerId` al descargar (ver
+  /// `GameShell._addDownloadedPack`), para no ofrecer calificar ni mostrar
+  /// el botón de borrar del marketplace sobre una colección que no es de
+  /// otra persona.
+  final String ownerId;
   final String? coverImageUrl;
   final List<MarketplaceCardData> cards;
 
@@ -413,7 +421,7 @@ class MarketplaceService {
     final row = await _client
         .from('marketplace_collections')
         .select(
-          'id, name, description, cover_image_url, category_id, language, rating_avg, '
+          'id, name, description, owner_id, cover_image_url, category_id, language, rating_avg, '
           'marketplace_cards(id, text, type, mode, slots, is_rule_cancellation, cancels_card_id)',
         )
         .eq('id', collectionId)
@@ -425,6 +433,7 @@ class MarketplaceService {
       id: row['id'] as String,
       name: (row['name'] as String?) ?? '',
       description: (row['description'] as String?) ?? '',
+      ownerId: row['owner_id'] as String,
       coverImageUrl: row['cover_image_url'] as String?,
       categoryId: row['category_id'] as int?,
       language: (row['language'] as String?) ?? 'es',
@@ -565,6 +574,27 @@ class MarketplaceService {
     }
 
     return collectionId;
+  }
+
+  /// Borra [collectionId] del marketplace por completo (fila de
+  /// `marketplace_collections` + cascada a `marketplace_cards`/`downloads`/
+  /// `ratings`; los `reports` que la referenciaban quedan con
+  /// `collection_id = null` en vez de borrarse, para preservar evidencia de
+  /// moderación). Solo el dueño puede hacerlo — lo aplica la policy RLS
+  /// "owner delete own" de `marketplace_collections`; si [collectionId] no
+  /// pertenece al usuario actual, Postgrest no borra ninguna fila (no
+  /// lanza error, pero tampoco hace nada).
+  ///
+  /// No borra la portada de Storage (best-effort no crítico, mismo criterio
+  /// que otras limpiezas menores de esta clase): un archivo huérfano ahí no
+  /// afecta a nadie.
+  ///
+  /// El llamador (`PackDetailScreen`) es responsable de limpiar
+  /// `CollectionPack.marketplaceCollectionId`/`marketplaceOwnerId` en el
+  /// estado local después de que esto confirme sin error (ver
+  /// `CollectionPack.unpublishFromMarketplace`).
+  Future<void> deleteCollection(String collectionId) {
+    return _client.from('marketplace_collections').delete().eq('id', collectionId);
   }
 
   Future<String> _uploadCover({required String path, required Uint8List bytes}) async {

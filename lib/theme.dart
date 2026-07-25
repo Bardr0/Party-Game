@@ -141,3 +141,19 @@ class PhoneFrame extends StatelessWidget {
     );
   }
 }
+
+/// Empuja [builder] envuelto en un [PhoneFrame] — usar en vez de
+/// `MaterialPageRoute` puro para CUALQUIER pantalla que se navegue con
+/// `Navigator.push` desde dentro de la app (marketplace, perfil, planes,
+/// login, etc.).
+///
+/// `GameShell.build()` envuelve en `PhoneFrame` su propio `content` (el
+/// switch interno de pantallas: colecciones, detalle de colección, jugar...),
+/// pero eso NO alcanza a las pantallas empujadas con `Navigator.push`: esas
+/// reemplazan la pantalla COMPLETA del único `Navigator` de la app (el de
+/// `MaterialApp` en `main.dart`), por fuera del `PhoneFrame` de `GameShell` —
+/// sin este wrapper, quedan ocupando el ancho completo del navegador en vez
+/// de los mismos 480px "de teléfono" que el resto de la app.
+Route<T> phoneFrameRoute<T>(WidgetBuilder builder) {
+  return MaterialPageRoute<T>(builder: (context) => PhoneFrame(child: builder(context)));
+}

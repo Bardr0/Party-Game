@@ -17,15 +17,25 @@ class PackDetailScreen extends StatefulWidget {
   const PackDetailScreen({
     super.key,
     required this.pack,
+    required this.userId,
     required this.onBack,
     required this.onToggleCard,
     required this.onDeleteCard,
     required this.onAddCard,
     required this.onPublished,
+    required this.onUnpublished,
     this.marketplaceService,
   });
 
   final CollectionPack pack;
+
+  /// Id de la cuenta actualmente autenticada — determina si el usuario es
+  /// dueño de la publicación (`pack.marketplaceOwnerId == userId`) para
+  /// mostrar o no el botón de borrar del marketplace: una colección
+  /// descargada (de otra cuenta) también trae `marketplaceCollectionId` no
+  /// nulo, pero no debe poder borrarse desde acá.
+  final String userId;
+
   final VoidCallback onBack;
   final ValueChanged<String> onToggleCard;
   final ValueChanged<String> onDeleteCard;
@@ -38,6 +48,11 @@ class PackDetailScreen extends StatefulWidget {
   /// antes de ver el diálogo de confirmación, no queda ninguna ventana para
   /// volver a publicar por error la misma colección dos veces.
   final void Function(String localPackId, String marketplaceCollectionId) onPublished;
+
+  /// Se llama justo después de que `MarketplaceService.deleteCollection`
+  /// confirma sin error, para que `GameShell` limpie el vínculo con el
+  /// marketplace en el pack local (ver `CollectionPack.unpublishFromMarketplace`).
+  final void Function(String localPackId) onUnpublished;
 
   /// Inyectable para tests; en la app real usa el `MarketplaceService()` por
   /// defecto.
@@ -52,6 +67,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
       widget.marketplaceService ?? MarketplaceService();
 
   bool _publishing = false;
+  bool _unpublishing = false;
 
   /// Controla si se muestra el formulario de publicación (categoría/idioma/
   /// age_rating + botón). Arranca colapsado: el usuario lo abre a propósito
@@ -73,6 +89,12 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
   bool get _alreadyPublished => pack.marketplaceCollectionId != null;
 
   bool get _canPublish => !pack.isDefault && !_alreadyPublished && pack.cards.any((c) => c.active);
+
+  /// Solo si la colección publicada/vinculada es del propio usuario —
+  /// distingue de una colección DESCARGADA (que también trae
+  /// `marketplaceCollectionId` no nulo, pero de otra cuenta): solo el dueño
+  /// puede borrarla del marketplace.
+  bool get _canUnpublish => _alreadyPublished && pack.marketplaceOwnerId == widget.userId;
 
   /// El botón "Publicar" solo se habilita con categoría Y clasificación de
   /// edad elegidas (punto 5 del pedido) — el idioma ya arranca con un valor
@@ -175,6 +197,55 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
     }
   }
 
+  Future<void> _confirmUnpublish(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar del marketplace'),
+        content: const Text(
+          'Nadie más va a poder descargarla ni calificarla, y sus descargas '
+          'y calificaciones ya hechas se van a perder. Tu copia local no se '
+          'toca: seguís pudiendo jugarla igual, y si querés podés volver a '
+          'publicarla más adelante.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Eliminar'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) return;
+    await _unpublish();
+  }
+
+  Future<void> _unpublish() async {
+    setState(() => _unpublishing = true);
+    try {
+      await _marketplaceService.deleteCollection(pack.marketplaceCollectionId!);
+      widget.onUnpublished(pack.id);
+      if (!mounted) return;
+      await _showResultDialog(
+        title: 'Eliminada del marketplace',
+        message: 'Tu colección ya no está publicada. Podés volver a '
+            'publicarla cuando quieras desde acá mismo.',
+      );
+    } catch (error) {
+      if (!mounted) return;
+      await _showResultDialog(
+        title: 'No se pudo eliminar',
+        message: friendlyMarketplaceError(error),
+      );
+    } finally {
+      if (mounted) setState(() => _unpublishing = false);
+    }
+  }
+
   Future<void> _showResultDialog({
     required String title,
     required String message,
@@ -220,7 +291,7 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
                   icon: '🛍️',
                   onPressed: () => setState(() => _showPublishSection = !_showPublishSection),
                 )
-              else if (_alreadyPublished)
+              else if (_alreadyPublished) ...[
                 // No hay botón para republicar (a propósito): esto es lo
                 // único que indica por qué desapareció, para que no
                 // parezca que "el botón de publicar dejó de funcionar".
@@ -237,6 +308,19 @@ class _PackDetailScreenState extends State<PackDetailScreen> {
                     style: PcgText.body(size: 12, color: PcgColors.cream, weight: FontWeight.w700),
                   ),
                 ),
+                // Solo el dueño de la publicación puede borrarla del
+                // marketplace (ver `_canUnpublish`) — una colección
+                // descargada de otra cuenta muestra el mismo badge de
+                // arriba, pero no este botón.
+                if (_canUnpublish) ...[
+                  const SizedBox(width: 8),
+                  RoundIconButton(
+                    key: const Key('unpublishFromMarketplaceButton'),
+                    icon: _unpublishing ? '⏳' : '🗑',
+                    onPressed: _unpublishing ? () {} : () => _confirmUnpublish(context),
+                  ),
+                ],
+              ],
             ],
           ),
         ),

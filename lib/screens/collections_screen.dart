@@ -7,6 +7,7 @@ import '../models.dart';
 import '../services/marketplace_service.dart';
 import '../services/require_auth.dart';
 import '../theme.dart';
+import '../widgets/collapsible_filter_group.dart';
 import '../widgets/diagonal_stripes.dart';
 import '../widgets/entrance_animations.dart';
 import '../widgets/selectable_filter_chip.dart';
@@ -55,6 +56,7 @@ class CollectionsScreen extends StatefulWidget {
   const CollectionsScreen({
     super.key,
     required this.packs,
+    required this.userId,
     required this.onBack,
     required this.onToggleSelected,
     required this.onToggleBreakSelected,
@@ -63,9 +65,17 @@ class CollectionsScreen extends StatefulWidget {
     required this.onNewPack,
     required this.onStartGame,
     required this.onDownloadPack,
+    required this.onMarketplaceCollectionDeleted,
   });
 
   final List<CollectionPack> packs;
+
+  /// Id de la cuenta actualmente autenticada — ver
+  /// `CollectionPack.marketplaceOwnerId`: distingue colecciones
+  /// genuinamente "instaladas" (descargadas de otra cuenta) de las
+  /// publicadas por el propio usuario, para la pestaña "Instaladas".
+  final String userId;
+
   final VoidCallback onBack;
   final ValueChanged<String> onToggleSelected;
   final ValueChanged<String> onToggleBreakSelected;
@@ -79,6 +89,9 @@ class CollectionsScreen extends StatefulWidget {
   /// la conversión a CollectionPack/PackCard y la agrega a su estado, igual
   /// que hace con `onNewPack`.
   final void Function(MarketplaceCollectionDetail detail, Uint8List? coverImageBytes) onDownloadPack;
+
+  /// Ver `MarketplaceScreen.onCollectionDeleted` / `GameShell._onMarketplaceCollectionDeleted`.
+  final ValueChanged<String> onMarketplaceCollectionDeleted;
 
   @override
   State<CollectionsScreen> createState() => _CollectionsScreenState();
@@ -111,6 +124,10 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   /// filtro está abierto o cerrado.
   bool _categoryFilterExpanded = false;
 
+  /// Mismo criterio que [_categoryFilterExpanded] pero para el grupo de
+  /// idioma (solo visible cuando [_installedLanguages] tiene más de uno).
+  bool _languageFilterExpanded = false;
+
   @override
   void dispose() {
     _holdTimer?.cancel();
@@ -123,7 +140,13 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   List<CollectionPack> get _tabFilteredPacks {
     switch (_tab) {
       case _CollectionsTab.installed:
-        return const [];
+        // "Instaladas" = descargadas del marketplace de OTRA cuenta. Las que
+        // el propio usuario publicó también quedan con `marketplaceCollectionId`
+        // seteado (ver `GameShell._onCollectionPublished`), pero esas no las
+        // "instaló" — las creó él mismo, así que no cuentan acá.
+        return widget.packs
+            .where((p) => p.marketplaceCollectionId != null && p.marketplaceOwnerId != widget.userId)
+            .toList();
       case _CollectionsTab.all:
         return widget.packs;
       case _CollectionsTab.breakTab:
@@ -240,7 +263,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   void _openPlans(BuildContext context) {
     requireAuth(context, () {
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const PlansScreen()),
+        phoneFrameRoute((_) => const PlansScreen()),
       );
     });
   }
@@ -252,7 +275,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   void _openProfile(BuildContext context) {
     requireAuth(context, () {
       Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ProfileScreen()),
+        phoneFrameRoute((_) => const ProfileScreen()),
       );
     });
   }
@@ -262,8 +285,12 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   /// adelante.
   void _openMarketplace(BuildContext context) {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (_) => MarketplaceScreen(onPackDownloaded: widget.onDownloadPack),
+      phoneFrameRoute(
+        (_) => MarketplaceScreen(
+          userId: widget.userId,
+          onPackDownloaded: widget.onDownloadPack,
+          onCollectionDeleted: widget.onMarketplaceCollectionDeleted,
+        ),
       ),
     );
   }
@@ -310,16 +337,16 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
     );
   }
 
-  /// Barra de filtros (categoría/idioma) sobre el grid, debajo del header.
-  /// Oculta solo en la pestaña "Instaladas" (placeholder sin contenido
-  /// todavía). El filtro de categoría arranca colapsado (solo un botón con
-  /// la selección actual + flecha) y se expande al tocarlo, mostrando ahí
-  /// las 7 fijas + "Todas"; el de idioma sigue siendo condicional (ver
-  /// [_installedLanguages]) porque, a diferencia de categoría, sus valores
-  /// posibles no son un catálogo fijo conocido de antemano.
+  /// Barra de filtros (categoría/idioma) sobre el grid, debajo del header —
+  /// se muestra en las 4 pestañas por igual (incluida "Instaladas", ya con
+  /// contenido real). Ambos grupos arrancan colapsados (solo un botón con la
+  /// selección actual + flecha) y se expanden al tocarlos — mismo componente
+  /// que usa `MarketplaceScreen` (ver [CollapsibleFilterGroup]), para que las
+  /// dos pantallas guarden la misma proporción entre filtros y grid. El de
+  /// idioma sigue siendo condicional (ver [_installedLanguages]) porque, a
+  /// diferencia de categoría, sus valores posibles no son un catálogo fijo
+  /// conocido de antemano.
   Widget _buildFiltersBar() {
-    if (_tab == _CollectionsTab.installed) return const SizedBox.shrink();
-
     final languages = _installedLanguages;
     // Con un solo idioma instalado, un chip único "ES" no aporta nada — el
     // filtro se vuelve visible recién cuando hay más de un idioma entre las
@@ -332,48 +359,32 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () => setState(() => _categoryFilterExpanded = !_categoryFilterExpanded),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildFilterGroupLabel('Categoría: $selectedCategoryLabel'),
-                const SizedBox(width: 4),
-                Icon(
-                  _categoryFilterExpanded ? Icons.expand_less : Icons.expand_more,
-                  size: 18,
-                  color: PcgColors.ink.withValues(alpha: 0.7),
-                ),
-              ],
-            ),
-          ),
-          if (_categoryFilterExpanded) ...[
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
+          CollapsibleFilterGroup(
+            label: 'Categoría',
+            selectedLabel: selectedCategoryLabel,
+            expanded: _categoryFilterExpanded,
+            onToggle: () => setState(() => _categoryFilterExpanded = !_categoryFilterExpanded),
+            children: [
+              SelectableFilterChip(
+                label: 'Todas',
+                selected: _categoryFilter == null,
+                onTap: () => setState(() => _categoryFilter = null),
+              ),
+              for (final id in _allCategoryIds)
                 SelectableFilterChip(
-                  label: 'Todas',
-                  selected: _categoryFilter == null,
-                  onTap: () => setState(() => _categoryFilter = null),
+                  label: _localCategoryLabels[id]!,
+                  selected: _categoryFilter == id,
+                  onTap: () => setState(() => _categoryFilter = id),
                 ),
-                for (final id in _allCategoryIds)
-                  SelectableFilterChip(
-                    label: _localCategoryLabels[id]!,
-                    selected: _categoryFilter == id,
-                    onTap: () => setState(() => _categoryFilter = id),
-                  ),
-              ],
-            ),
-          ],
+            ],
+          ),
           if (showLanguageFilter) ...[
             const SizedBox(height: 12),
-            _buildFilterGroupLabel('Idioma'),
-            const SizedBox(height: 6),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
+            CollapsibleFilterGroup(
+              label: 'Idioma',
+              selectedLabel: _languageFilter == null ? 'Todos' : _languageFilter!.toUpperCase(),
+              expanded: _languageFilterExpanded,
+              onToggle: () => setState(() => _languageFilterExpanded = !_languageFilterExpanded),
               children: [
                 SelectableFilterChip(
                   label: 'Todos',
@@ -391,13 +402,6 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
           ],
         ],
       ),
-    );
-  }
-
-  Widget _buildFilterGroupLabel(String label) {
-    return Text(
-      label,
-      style: PcgText.body(size: 12, weight: FontWeight.w700, color: PcgColors.ink.withValues(alpha: 0.7)),
     );
   }
 
@@ -440,7 +444,15 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         width: expanded ? 118 : 42,
-        padding: const EdgeInsets.only(left: 12, top: 12, bottom: 12),
+        // Padding horizontal simétrico (antes solo tenía `left`, sin `right`):
+        // con el riel colapsado a 42px de ancho, ese hueco faltante dejaba
+        // menos espacio del lado derecho que del izquierdo para el botón del
+        // ícono de abajo, y su propio padding interno (ver más abajo) no
+        // alcanzaba a contener el ícono de 22px — se veía recortado/corrido
+        // hacia un lado ("descuadrado") en vez de centrado. Con ambos anchos
+        // ajustados a la medida exacta del riel, el botón queda cuadrado y
+        // centrado en los dos estados (expandido/colapsado).
+        padding: EdgeInsets.symmetric(horizontal: expanded ? 12 : 6, vertical: 12),
         child: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -452,9 +464,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                 }),
                 child: Container(
                   margin: const EdgeInsets.only(bottom: 10),
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     vertical: 10,
-                    horizontal: 10,
+                    horizontal: expanded ? 10 : 4,
                   ),
                   decoration: BoxDecoration(
                     color: PcgColors.cream,
@@ -483,7 +495,9 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
   }
 
   Widget _buildMain() {
-    if (_tab == _CollectionsTab.installed) {
+    final packs = _visiblePacks;
+
+    if (_tab == _CollectionsTab.installed && packs.isEmpty) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(12, 12, 20, 20),
         child: Container(
@@ -494,7 +508,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            'La vista de instaladas quedará disponible más adelante.',
+            'Todavía no descargaste ninguna colección del marketplace.',
             style: PcgText.body(
               size: 14,
               weight: FontWeight.w400,
@@ -504,7 +518,6 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       );
     }
 
-    final packs = _visiblePacks;
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(12, 12, 20, 20),
       child: LayoutBuilder(
@@ -524,8 +537,12 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
-              _buildNewPackButton(),
+              // "+ Nueva colección" no aplica a "Instaladas": esas colecciones
+              // se descargan del marketplace, no se crean acá.
+              if (_tab != _CollectionsTab.installed) ...[
+                const SizedBox(height: 12),
+                _buildNewPackButton(),
+              ],
             ],
           );
         },

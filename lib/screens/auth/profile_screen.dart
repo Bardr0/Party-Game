@@ -272,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: 'Cuentas bloqueadas',
           subtitle: 'Ver o deshacer bloqueos de autores del marketplace',
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const BlockedUsersScreen()),
+            phoneFrameRoute((_) => const BlockedUsersScreen()),
           ),
         ),
         const SizedBox(height: 16),
@@ -280,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           title: 'Suscripción premium',
           subtitle: 'Ver planes disponibles',
           onTap: () => Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const PlansScreen()),
+            phoneFrameRoute((_) => const PlansScreen()),
           ),
         ),
         const SizedBox(height: 28),

@@ -168,7 +168,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _loading
                                 ? null
                                 : () => Navigator.of(context).push(
-                                      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                                      phoneFrameRoute((_) => const RegisterScreen()),
                                     ),
                             child: Text(
                               '¿No tienes cuenta? Regístrate',
@@ -181,7 +181,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             onPressed: _loading
                                 ? null
                                 : () => Navigator.of(context).push(
-                                      MaterialPageRoute(builder: (_) => const ForgotPasswordScreen()),
+                                      phoneFrameRoute((_) => const ForgotPasswordScreen()),
                                     ),
                             child: Text(
                               '¿Olvidaste tu contraseña?',

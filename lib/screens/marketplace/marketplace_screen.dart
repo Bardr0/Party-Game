@@ -3,9 +3,11 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 
 import '../../services/block_service.dart';
+import '../../services/marketplace_error_messages.dart';
 import '../../services/marketplace_service.dart';
 import '../../services/trust_safety_actions.dart';
 import '../../theme.dart';
+import '../../widgets/collapsible_filter_group.dart';
 import '../../widgets/diagonal_stripes.dart';
 import '../../widgets/entrance_animations.dart';
 import '../../widgets/selectable_filter_chip.dart';
@@ -33,10 +35,23 @@ import 'marketplace_detail_screen.dart';
 class MarketplaceScreen extends StatefulWidget {
   const MarketplaceScreen({
     super.key,
+    required this.userId,
     required this.onPackDownloaded,
+    required this.onCollectionDeleted,
     this.marketplaceService,
     this.blockService,
   });
+
+  /// Id de la cuenta actualmente autenticada — permite distinguir, tarjeta
+  /// por tarjeta, cuáles colecciones son propias (para ofrecer "Eliminar" en
+  /// vez de "Reportar"/"Bloquear autor") de las ajenas.
+  final String userId;
+
+  /// Se llama con el id remoto de `marketplace_collections` justo después de
+  /// que se confirma un borrado (desde la grilla o desde el detalle), para
+  /// que `GameShell` limpie el vínculo con el marketplace en la colección
+  /// local correspondiente, si esta cuenta la tiene descargada/publicada.
+  final ValueChanged<String> onCollectionDeleted;
 
   /// Inyectables para tests; en la app real usan sus defaults.
   final MarketplaceService? marketplaceService;
@@ -63,7 +78,23 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   String? _errorMessage;
 
   MarketplaceFilters _filters = const MarketplaceFilters();
-  late final Future<List<MarketplaceCategory>> _categoriesFuture = _service.fetchCategories();
+
+  /// Cargado una sola vez en [initState] ([_loadCategories]): a diferencia de
+  /// un `FutureBuilder`, guardarlo en estado plano permite que el encabezado
+  /// colapsado del grupo "Categoría" (ver [_selectedCategoryLabel]) muestre
+  /// el nombre real elegido sin depender de un segundo `FutureBuilder`
+  /// separado ni de reconstruir el future.
+  List<MarketplaceCategory> _categories = const [];
+  bool _loadingCategories = true;
+
+  /// Cada grupo de filtro arranca colapsado (mismo criterio y componente que
+  /// `CollectionsScreen`, ver [CollapsibleFilterGroup]) — antes los 4 grupos
+  /// (idioma/categoría/edad/orden) se mostraban siempre desplegados, dejando
+  /// mucho menos alto disponible para el grid que en el resto de la app.
+  bool _languageFilterExpanded = false;
+  bool _categoryFilterExpanded = false;
+  bool _ageRatingFilterExpanded = false;
+  bool _sortByFilterExpanded = false;
 
   /// Se incrementa en cada [_loadInitial] (primera página de una búsqueda
   /// nueva). [_loadInitial]/[_loadMore] capturan el valor vigente al
@@ -82,6 +113,21 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     super.initState();
     _scrollController.addListener(_onScroll);
     _loadInitial();
+    _loadCategories();
+  }
+
+  Future<void> _loadCategories() async {
+    try {
+      final categories = await _service.fetchCategories();
+      if (!mounted) return;
+      setState(() {
+        _categories = categories;
+        _loadingCategories = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loadingCategories = false);
+    }
   }
 
   @override
@@ -177,19 +223,30 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 
   Future<void> _openDetail(MarketplaceListing listing) async {
-    // Si desde el detalle se bloqueó al autor, vuelve con `true`: hay que
-    // refrescar para que ese autor ya no aparezca.
+    // Si desde el detalle se bloqueó al autor o se borró la colección,
+    // vuelve con `true`: hay que refrescar para que ya no aparezca.
     final shouldRefresh = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(
-        builder: (_) => MarketplaceDetailScreen(
+      phoneFrameRoute(
+        (_) => MarketplaceDetailScreen(
           listing: listing,
+          userId: widget.userId,
           onPackDownloaded: widget.onPackDownloaded,
+          onCollectionDeleted: widget.onCollectionDeleted,
         ),
       ),
     );
     if (shouldRefresh == true) {
       _loadInitial();
     }
+  }
+
+  /// Borra [listing] del marketplace (ver `MarketplaceService.deleteCollection`)
+  /// y la saca de la grilla sin esperar a recargar toda la página — misma
+  /// idea que el resto de la pantalla, que evita depender de una respuesta
+  /// de red para reflejar un cambio que el usuario ya confirmó.
+  void _onListingDeleted(String collectionId) {
+    setState(() => _listings.removeWhere((l) => l.id == collectionId));
+    widget.onCollectionDeleted(collectionId);
   }
 
   @override
@@ -212,17 +269,21 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     );
   }
 
+  /// Cada grupo va en su propio [CollapsibleFilterGroup] (mismo componente y
+  /// criterio de "arranca colapsado" que `CollectionsScreen._buildFiltersBar`),
+  /// para que el marketplace guarde la misma proporción entre filtros y grid
+  /// que el resto de la app en vez de los 4 grupos siempre desplegados.
   Widget _buildFiltersBar() {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildFilterGroupLabel('Idioma'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          CollapsibleFilterGroup(
+            label: 'Idioma',
+            selectedLabel: _filters.language == null ? 'Todos' : _filters.language!.toUpperCase(),
+            expanded: _languageFilterExpanded,
+            onToggle: () => setState(() => _languageFilterExpanded = !_languageFilterExpanded),
             children: [
               SelectableFilterChip(
                 label: 'Todos',
@@ -242,15 +303,19 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          _buildFilterGroupLabel('Categoría'),
-          const SizedBox(height: 6),
-          _buildCategoryChips(),
+          CollapsibleFilterGroup(
+            label: 'Categoría',
+            selectedLabel: _selectedCategoryLabel,
+            expanded: _categoryFilterExpanded,
+            onToggle: () => setState(() => _categoryFilterExpanded = !_categoryFilterExpanded),
+            children: [_buildCategoryChips()],
+          ),
           const SizedBox(height: 12),
-          _buildFilterGroupLabel('Clasificación de edad'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          CollapsibleFilterGroup(
+            label: 'Clasificación de edad',
+            selectedLabel: _ageRatingLabel(_filters.ageRating),
+            expanded: _ageRatingFilterExpanded,
+            onToggle: () => setState(() => _ageRatingFilterExpanded = !_ageRatingFilterExpanded),
             children: [
               SelectableFilterChip(
                 label: 'Todas',
@@ -275,11 +340,11 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          _buildFilterGroupLabel('Ordenar por'),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+          CollapsibleFilterGroup(
+            label: 'Ordenar por',
+            selectedLabel: _sortLabel(_filters.sortBy),
+            expanded: _sortByFilterExpanded,
+            onToggle: () => setState(() => _sortByFilterExpanded = !_sortByFilterExpanded),
             children: [
               for (final sort in MarketplaceSortBy.values)
                 SelectableFilterChip(
@@ -294,50 +359,60 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
     );
   }
 
-  Widget _buildCategoryChips() {
-    return FutureBuilder<List<MarketplaceCategory>>(
-      future: _categoriesFuture,
-      builder: (context, snapshot) {
-        if (snapshot.connectionState != ConnectionState.done) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: 4),
-            child: SizedBox(
-              height: 16,
-              width: 16,
-              child: CircularProgressIndicator(strokeWidth: 2, color: PcgColors.ink),
-            ),
-          );
-        }
-        if (snapshot.hasError) {
-          return Text(
-            'No se pudieron cargar las categorías.',
-            style: PcgText.body(size: 12, color: PcgColors.primary),
-          );
-        }
-        final categories = snapshot.data ?? const [];
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            SelectableFilterChip(
-              label: 'Todas',
-              selected: _filters.categoryId == null,
-              onTap: () => _updateFilters((f) => f.copyWith(categoryId: () => null)),
-            ),
-            for (final category in categories)
-              SelectableFilterChip(
-                label: category.label,
-                selected: _filters.categoryId == category.id,
-                onTap: () => _updateFilters((f) => f.copyWith(categoryId: () => category.id)),
-              ),
-          ],
-        );
-      },
-    );
+  String get _selectedCategoryLabel {
+    final categoryId = _filters.categoryId;
+    if (categoryId == null) return 'Todas';
+    final match = _categories.where((c) => c.id == categoryId).firstOrNull;
+    return match?.label ?? 'Todas';
   }
 
-  Widget _buildFilterGroupLabel(String label) {
-    return Text(label, style: PcgText.body(size: 12, weight: FontWeight.w700, color: PcgColors.ink.withValues(alpha: 0.7)));
+  String _ageRatingLabel(String? ageRating) {
+    switch (ageRating) {
+      case 'family':
+        return 'Familiar';
+      case 'teen':
+        return 'Adolescentes';
+      case 'adult':
+        return 'Adultos';
+      default:
+        return 'Todas';
+    }
+  }
+
+  Widget _buildCategoryChips() {
+    if (_loadingCategories) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 4),
+        child: SizedBox(
+          height: 16,
+          width: 16,
+          child: CircularProgressIndicator(strokeWidth: 2, color: PcgColors.ink),
+        ),
+      );
+    }
+    if (_categories.isEmpty) {
+      return Text(
+        'No se pudieron cargar las categorías.',
+        style: PcgText.body(size: 12, color: PcgColors.primary),
+      );
+    }
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        SelectableFilterChip(
+          label: 'Todas',
+          selected: _filters.categoryId == null,
+          onTap: () => _updateFilters((f) => f.copyWith(categoryId: () => null)),
+        ),
+        for (final category in _categories)
+          SelectableFilterChip(
+            label: category.label,
+            selected: _filters.categoryId == category.id,
+            onTap: () => _updateFilters((f) => f.copyWith(categoryId: () => category.id)),
+          ),
+      ],
+    );
   }
 
   String _sortLabel(MarketplaceSortBy sort) {
@@ -465,7 +540,10 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
                         right: 4,
                         child: _ListingMenuButton(
                           listing: listing,
+                          isOwnListing: listing.ownerId == widget.userId,
+                          marketplaceService: _service,
                           onBlocked: _loadInitial,
+                          onDeleted: _onListingDeleted,
                         ),
                       ),
                     ],
@@ -499,13 +577,73 @@ class _MarketplaceScreenState extends State<MarketplaceScreen> {
   }
 }
 
-/// Menú de tres puntos ("⋮") sobre la portada de cada tarjeta: Reportar /
-/// Bloquear autor, sin tener que entrar al detalle.
-class _ListingMenuButton extends StatelessWidget {
-  const _ListingMenuButton({required this.listing, required this.onBlocked});
+/// Menú de tres puntos ("⋮") sobre la portada de cada tarjeta. Sobre una
+/// colección ajena: Reportar / Bloquear autor (no tiene sentido ofrecer
+/// ninguno de los dos sobre la propia). Sobre la propia: "Eliminar del
+/// marketplace" en su lugar (ver `MarketplaceService.deleteCollection`) —
+/// mismo criterio de ownership que `PackDetailScreen._canUnpublish`, pero
+/// disponible directamente desde la grilla de este pantalla, sin tener que
+/// pasar por la colección local.
+class _ListingMenuButton extends StatefulWidget {
+  const _ListingMenuButton({
+    required this.listing,
+    required this.isOwnListing,
+    required this.marketplaceService,
+    required this.onBlocked,
+    required this.onDeleted,
+  });
 
   final MarketplaceListing listing;
+  final bool isOwnListing;
+  final MarketplaceService marketplaceService;
   final VoidCallback onBlocked;
+  final ValueChanged<String> onDeleted;
+
+  @override
+  State<_ListingMenuButton> createState() => _ListingMenuButtonState();
+}
+
+class _ListingMenuButtonState extends State<_ListingMenuButton> {
+  bool _deleting = false;
+
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Eliminar del marketplace'),
+        content: const Text(
+          'Nadie más va a poder descargarla ni calificarla, y sus descargas '
+          'y calificaciones ya hechas se van a perder. Tu copia local no se '
+          'toca: seguís pudiendo jugarla igual, y si querés podés volver a '
+          'publicarla más adelante.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(dialogContext).pop(false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.of(dialogContext).pop(true), child: const Text('Eliminar')),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+
+    setState(() => _deleting = true);
+    try {
+      await widget.marketplaceService.deleteCollection(widget.listing.id);
+      widget.onDeleted(widget.listing.id);
+    } catch (error) {
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('No se pudo eliminar'),
+          content: Text(friendlyMarketplaceError(error)),
+          actions: [
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: const Text('Cerrar')),
+          ],
+        ),
+      );
+      if (mounted) setState(() => _deleting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -519,24 +657,35 @@ class _ListingMenuButton extends StatelessWidget {
       ),
       child: PopupMenuButton<String>(
         padding: EdgeInsets.zero,
-        icon: const Icon(Icons.more_vert, size: 16, color: PcgColors.ink),
+        icon: _deleting
+            ? const Padding(
+                padding: EdgeInsets.all(5),
+                child: CircularProgressIndicator(strokeWidth: 2, color: PcgColors.ink),
+              )
+            : const Icon(Icons.more_vert, size: 16, color: PcgColors.ink),
         tooltip: '',
         onSelected: (value) async {
           if (value == 'report') {
-            await reportListingFlow(context, collectionId: listing.id);
+            await reportListingFlow(context, collectionId: widget.listing.id);
           } else if (value == 'block') {
             final blocked = await blockAuthorFlow(
               context,
-              ownerId: listing.ownerId,
-              authorUsername: listing.authorUsername,
+              ownerId: widget.listing.ownerId,
+              authorUsername: widget.listing.authorUsername,
             );
-            if (blocked) onBlocked();
+            if (blocked) widget.onBlocked();
+          } else if (value == 'delete') {
+            await _confirmDelete();
           }
         },
-        itemBuilder: (context) => const [
-          PopupMenuItem(value: 'report', child: Text('Reportar')),
-          PopupMenuItem(value: 'block', child: Text('Bloquear autor')),
-        ],
+        itemBuilder: (context) => widget.isOwnListing
+            ? const [
+                PopupMenuItem(value: 'delete', child: Text('Eliminar del marketplace')),
+              ]
+            : const [
+                PopupMenuItem(value: 'report', child: Text('Reportar')),
+                PopupMenuItem(value: 'block', child: Text('Bloquear autor')),
+              ],
       ),
     );
   }

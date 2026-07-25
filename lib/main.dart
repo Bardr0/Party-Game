@@ -81,7 +81,7 @@ class _PartyCardGameAppState extends State<PartyCardGameApp> {
     _authSubscription = _authService.authStateChanges.listen((data) {
       if (data.event == AuthChangeEvent.passwordRecovery) {
         rootNavigatorKey.currentState?.push(
-          MaterialPageRoute(builder: (_) => const ResetPasswordScreen()),
+          phoneFrameRoute((_) => const ResetPasswordScreen()),
         );
       }
     });
