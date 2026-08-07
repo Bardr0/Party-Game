@@ -17,7 +17,7 @@ samples, guidance on mobile development, and a full API reference.
 
 ## CI/CD
 
-Este repositorio usa GitHub Actions con dos workflows, ambos fijados a **Flutter 3.32.8 (canal stable)** — no usan `latest`, para que las builds sean reproducibles y no se rompan por un cambio de versión ajeno al proyecto.
+Este repositorio usa GitHub Actions con dos workflows, ambos fijados a **Flutter 3.44.8 (canal stable)** — no usan `latest`, para que las builds sean reproducibles y no se rompan por un cambio de versión ajeno al proyecto.
 
 ### `ci.yml` — Integración continua
 
