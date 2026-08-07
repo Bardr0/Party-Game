@@ -59,6 +59,11 @@ dev_dependencies:
   # config `flutter_native_splash:` de más abajo. Ver lib/theme.dart (PcgColors).
   flutter_native_splash: ^2.4.8
 
+  # Genera los íconos nativos (Android mipmap-* + iOS AppIcon.appiconset) a
+  # partir de assets/branding/icon.png. Ver la config `flutter_icons:` de
+  # más abajo. Correr `dart run flutter_launcher_icons` para regenerar.
+  flutter_launcher_icons: ^0.14.3
+
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec
 
@@ -127,3 +132,17 @@ flutter_native_splash:
   android: true
   ios: false
   web: false
+
+# Config de flutter_launcher_icons (dev_dependency de arriba). El PNG fuente
+# (1024x1024, fondo cream #FFF4E0 ya incluido) sirve tanto de ícono legacy
+# como de foreground del adaptive icon de Android: como el color de fondo
+# adaptive coincide con el cream ya pintado en la imagen, el resultado se ve
+# igual bajo cualquier máscara (círculo, squircle, etc.) del launcher.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/branding/icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#FFF4E0"
+  adaptive_icon_foreground: "assets/branding/icon.png"
+  remove_alpha_ios: true
