@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Requerido en release: a diferencia de debug/profile (ver
+         android/app/src/{debug,profile}/AndroidManifest.xml), el manifest de
+         release NO recibe este permiso automáticamente. Sin él, cualquier
+         llamada a Supabase (login incluido) falla silenciosamente por falta
+         de acceso a red. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="Party Card Game"
         android:name="${applicationName}"
