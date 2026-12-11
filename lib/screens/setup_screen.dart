@@ -61,7 +61,15 @@ class SetupScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(pack.name.toUpperCase(), style: PcgText.body(size: 15, weight: FontWeight.w600)),
+                        Expanded(
+                          child: Text(
+                            pack.name.toUpperCase(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: PcgText.body(size: 15, weight: FontWeight.w600),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
                         Text(
                           '${pack.cards.where((c) => c.active).length} cartas',
                           style: PcgText.body(size: 13, color: PcgColors.ink.withValues(alpha: 0.6)),

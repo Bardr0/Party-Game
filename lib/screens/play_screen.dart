@@ -61,60 +61,73 @@ class PlayScreen extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: PopIn(
-                    duration: const Duration(milliseconds: 250),
+              // `LayoutBuilder` + `SingleChildScrollView` en vez de un
+              // `Center` simple: con texto de carta muy largo o la fuente
+              // del sistema agrandada (accesibilidad), el contenido podía
+              // superar el alto disponible y desbordar sin forma de verlo
+              // completo — acá, si entra, se centra igual que antes; si no
+              // entra, se puede desplazar en vez de recortarse.
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    padding: const EdgeInsets.all(24),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 340),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 40),
-                        decoration: BoxDecoration(
-                          color: PcgColors.white,
-                          border: Border.all(color: PcgColors.ink, width: pcgCardBorderW),
-                          borderRadius: BorderRadius.circular(28),
-                          boxShadow: [pcgHardShadow(dx: 8, dy: 8)],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            if (currentPackName != null) ...[
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                                decoration: BoxDecoration(
-                                  color: PcgColors.quaternary,
-                                  borderRadius: BorderRadius.circular(999),
-                                  border: Border.all(color: PcgColors.ink, width: 2),
-                                ),
-                                child: Text(
-                                  currentPackName!.toUpperCase(),
-                                  style: PcgText.heading(size: 12, weight: FontWeight.w700),
-                                ),
+                      constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+                      child: Center(
+                        child: PopIn(
+                          duration: const Duration(milliseconds: 250),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(maxWidth: 340),
+                            child: Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 40),
+                              decoration: BoxDecoration(
+                                color: PcgColors.white,
+                                border: Border.all(color: PcgColors.ink, width: pcgCardBorderW),
+                                borderRadius: BorderRadius.circular(28),
+                                boxShadow: [pcgHardShadow(dx: 8, dy: 8)],
                               ),
-                              const SizedBox(height: 12),
-                            ],
-                            if (currentNames.isNotEmpty) ...[
-                              Text(
-                                currentNames.join('  →  '),
-                                textAlign: TextAlign.center,
-                                style: PcgText.heading(size: 20, color: PcgColors.primary),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: [
+                                  if (currentPackName != null) ...[
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                      decoration: BoxDecoration(
+                                        color: PcgColors.quaternary,
+                                        borderRadius: BorderRadius.circular(999),
+                                        border: Border.all(color: PcgColors.ink, width: 2),
+                                      ),
+                                      child: Text(
+                                        currentPackName!.toUpperCase(),
+                                        style: PcgText.heading(size: 12, weight: FontWeight.w700),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 12),
+                                  ],
+                                  if (currentNames.isNotEmpty) ...[
+                                    Text(
+                                      currentNames.join('  →  '),
+                                      textAlign: TextAlign.center,
+                                      style: PcgText.heading(size: 20, color: PcgColors.primary),
+                                    ),
+                                    const SizedBox(height: 14),
+                                  ],
+                                  Text(
+                                    currentCardText,
+                                    textAlign: TextAlign.center,
+                                    style: PcgText.heading(size: 24, weight: FontWeight.w600).copyWith(height: 1.35),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(height: 14),
-                            ],
-                            Text(
-                              currentCardText,
-                              textAlign: TextAlign.center,
-                              style: PcgText.heading(size: 24, weight: FontWeight.w600).copyWith(height: 1.35),
                             ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
             Padding(

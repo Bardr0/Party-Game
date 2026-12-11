@@ -43,6 +43,20 @@ BoxShadow pcgHardShadow({double dx = 5, double dy = 5}) {
   return BoxShadow(offset: Offset(dx, dy), blurRadius: 0, color: PcgColors.ink);
 }
 
+/// Ancho de cada tarjeta de un grid de colecciones (usado por
+/// `CollectionsScreen` y `MarketplaceScreen`) a partir del ancho disponible.
+/// Antes era siempre `(maxWidth - spacing) / 2`: fijo a 2 columnas sin
+/// importar el ancho real, lo que dejaba las tarjetas muy apretadas en
+/// celulares angostos (320-360dp, sobre todo con el riel lateral de
+/// `CollectionsScreen` restando ancho) y desproporcionadamente grandes en
+/// pantallas anchas (tablets). Acá el número de columnas se deriva del
+/// ancho real, manteniendo cada tarjeta por lo menos tan ancha como
+/// [minCardWidth], entre 2 y 4 columnas.
+double gridItemWidth(double maxWidth, {double spacing = 12, double minCardWidth = 150}) {
+  final columns = ((maxWidth + spacing) / (minCardWidth + spacing)).floor().clamp(2, 4);
+  return (maxWidth - spacing * (columns - 1)) / columns;
+}
+
 /// Botón píldora con borde de 3px y sombra dura, igual que los botones
 /// principales del HTML de referencia.
 class PillButton extends StatelessWidget {
@@ -134,7 +148,15 @@ class PhoneFrame extends StatelessWidget {
           constraints: const BoxConstraints(maxWidth: 480),
           child: ColoredBox(
             color: PcgColors.cream,
-            child: child,
+            // Protege contra notch/cámara perforada/barra de estado arriba y
+            // barra de gestos/home indicator abajo en CUALQUIER celular: sin
+            // esto, las pantallas que dependen solo de `PhoneFrame` (la
+            // mayoría del juego) quedaban con su contenido pegado al borde
+            // físico de la pantalla. Es seguro anidarlo con el `SafeArea`
+            // propio de las pantallas que ya lo tienen (login, perfil,
+            // planes, etc.): el externo consume el padding real y el interno
+            // no vuelve a aplicar nada.
+            child: SafeArea(child: child),
           ),
         ),
       ),

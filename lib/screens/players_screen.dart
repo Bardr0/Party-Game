@@ -141,7 +141,14 @@ class _PlayersScreenState extends State<PlayersScreen> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(player.name, style: PcgText.body(size: 16, weight: FontWeight.w600)),
+                          Expanded(
+                            child: Text(
+                              player.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: PcgText.body(size: 16, weight: FontWeight.w600),
+                            ),
+                          ),
                           GestureDetector(
                             onTap: () => widget.onRemovePlayer(player.id),
                             child: Text(

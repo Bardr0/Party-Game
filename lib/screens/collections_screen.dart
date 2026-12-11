@@ -522,7 +522,7 @@ class _CollectionsScreenState extends State<CollectionsScreen> {
       padding: const EdgeInsets.fromLTRB(12, 12, 20, 20),
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final itemWidth = (constraints.maxWidth - 12) / 2;
+          final itemWidth = gridItemWidth(constraints.maxWidth);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
