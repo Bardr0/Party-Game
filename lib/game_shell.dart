@@ -512,7 +512,12 @@ class _GameShellState extends State<GameShell> {
     unawaited(_persist());
   }
 
-  void _createPack({required String name, required String description, Uint8List? coverImageBytes}) {
+  void _createPack({
+    required String name,
+    required String description,
+    Uint8List? coverImageBytes,
+    bool breakSelected = false,
+  }) {
     final trimmedName = name.trim();
     if (trimmedName.isEmpty) return;
     final pack = CollectionPack(
@@ -521,7 +526,7 @@ class _GameShellState extends State<GameShell> {
       description: description.trim(),
       coverImageBytes: coverImageBytes,
       selected: true,
-      breakSelected: false,
+      breakSelected: breakSelected,
       isDefault: false,
       cards: const [],
     );
@@ -1168,8 +1173,12 @@ class _GameShellState extends State<GameShell> {
       case AppScreen.newPack:
         content = NewPackScreen(
           onBack: _goCollections,
-          onSave: (name, description, coverBytes) =>
-              _createPack(name: name, description: description, coverImageBytes: coverBytes),
+          onSave: (name, description, coverBytes, breakSelected) => _createPack(
+            name: name,
+            description: description,
+            coverImageBytes: coverBytes,
+            breakSelected: breakSelected,
+          ),
         );
         break;
 

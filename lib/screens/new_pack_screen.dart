@@ -15,7 +15,12 @@ class NewPackScreen extends StatefulWidget {
   });
 
   final VoidCallback onBack;
-  final void Function(String name, String description, Uint8List? coverBytes)
+  final void Function(
+    String name,
+    String description,
+    Uint8List? coverBytes,
+    bool breakSelected,
+  )
   onSave;
 
   @override
@@ -27,6 +32,7 @@ class _NewPackScreenState extends State<NewPackScreen> {
   final TextEditingController _descController = TextEditingController();
   Uint8List? _coverBytes;
   String? _coverName;
+  bool _breakSelected = false;
 
   @override
   void dispose() {
@@ -52,11 +58,37 @@ class _NewPackScreenState extends State<NewPackScreen> {
   void _save() {
     final name = _nameController.text.trim();
     if (name.isEmpty) return;
-    widget.onSave(name, _descController.text.trim(), _coverBytes);
+    widget.onSave(name, _descController.text.trim(), _coverBytes, _breakSelected);
   }
 
   @override
   Widget build(BuildContext context) {
+    Widget typeButton(String label, bool isBreakOption) {
+      final isActive = _breakSelected == isBreakOption;
+      return Expanded(
+        child: GestureDetector(
+          onTap: () => setState(() => _breakSelected = isBreakOption),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: isActive ? PcgColors.tertiary : PcgColors.white,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: PcgColors.ink, width: pcgBorderW),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              label,
+              style: PcgText.heading(
+                size: 14,
+                color: isActive ? PcgColors.cream : PcgColors.ink,
+                weight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Column(
       children: [
         Padding(
@@ -94,6 +126,19 @@ class _NewPackScreenState extends State<NewPackScreen> {
                   ),
                   alignLabelWithHint: true,
                 ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                'Tipo de colección',
+                style: PcgText.body(size: 13, weight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  typeButton('Normal', false),
+                  const SizedBox(width: 10),
+                  typeButton('Break', true),
+                ],
               ),
               const SizedBox(height: 16),
               Text(
