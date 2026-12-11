@@ -6,6 +6,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_gate.dart';
 import 'env.dart';
+import 'game_shell.dart';
 import 'screens/auth/reset_password_screen.dart';
 import 'services/auth_service.dart';
 import 'services/supabase_secure_storage.dart';
@@ -19,30 +20,44 @@ final GlobalKey<NavigatorState> rootNavigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Falla rápido y con un mensaje claro si falta algún --dart-define, en vez
-  // de arrastrar el problema hasta el primer intento de llamar a Supabase.
-  Env.validate();
+  if (Env.offlineMode) {
+    // Modo offline (ver Env.offlineMode): se inicializa Supabase con
+    // credenciales de relleno, SOLO para que el resto del código que accede
+    // a `Supabase.instance.client` sin chequear nada antes (AuthService,
+    // MarketplaceService, etc.) no reviente al construirse. No se hace, ni
+    // se espera que funcione, ningún llamado de red real contra esto.
+    await Supabase.initialize(
+      url: 'https://offline-mode.invalid.supabase.co',
+      // ignore: deprecated_member_use
+      anonKey: 'offline-mode-placeholder',
+    );
+  } else {
+    // Falla rápido y con un mensaje claro si falta algún --dart-define, en
+    // vez de arrastrar el problema hasta el primer intento de llamar a
+    // Supabase.
+    Env.validate();
 
-  await Supabase.initialize(
-    url: Env.supabaseUrl,
-    // Se mantiene `anonKey` (no `publishableKey`) a propósito, coherente con
-    // Env.supabaseAnonKey y con el resto del proyecto; sigue soportado, solo
-    // deprecado.
-    // ignore: deprecated_member_use
-    anonKey: Env.supabaseAnonKey,
-    authOptions: FlutterAuthClientOptions(
-      // Sesión persistida en almacenamiento seguro (Keystore/Keychain) en
-      // vez de shared_preferences (texto plano). Ver services/supabase_secure_storage.dart.
-      localStorage: SupabaseSecureStorage(),
-      // Detecta automáticamente el deep link io.supabase.flutter://login-callback/
-      // (confirmación de email, reset de contraseña) y completa el login sin
-      // código adicional. Es el default de FlutterAuthClientOptions, pero se
-      // deja explícito para que no dependa de un default implícito. Requiere
-      // el intent-filter de AndroidManifest.xml y el CFBundleURLTypes de
-      // Info.plist con el mismo scheme.
-      detectSessionInUri: true,
-    ),
-  );
+    await Supabase.initialize(
+      url: Env.supabaseUrl,
+      // Se mantiene `anonKey` (no `publishableKey`) a propósito, coherente con
+      // Env.supabaseAnonKey y con el resto del proyecto; sigue soportado, solo
+      // deprecado.
+      // ignore: deprecated_member_use
+      anonKey: Env.supabaseAnonKey,
+      authOptions: FlutterAuthClientOptions(
+        // Sesión persistida en almacenamiento seguro (Keystore/Keychain) en
+        // vez de shared_preferences (texto plano). Ver services/supabase_secure_storage.dart.
+        localStorage: SupabaseSecureStorage(),
+        // Detecta automáticamente el deep link io.supabase.flutter://login-callback/
+        // (confirmación de email, reset de contraseña) y completa el login sin
+        // código adicional. Es el default de FlutterAuthClientOptions, pero se
+        // deja explícito para que no dependa de un default implícito. Requiere
+        // el intent-filter de AndroidManifest.xml y el CFBundleURLTypes de
+        // Info.plist con el mismo scheme.
+        detectSessionInUri: true,
+      ),
+    );
+  }
 
   // Prueba manual de que la capa de servicio quedó lista: en un arranque
   // limpio (sin sesión previa) esto debe imprimir "null". Quitar una vez que
@@ -72,6 +87,9 @@ class _PartyCardGameAppState extends State<PartyCardGameApp> {
   @override
   void initState() {
     super.initState();
+    // En modo offline no hay login real (ver Env.offlineMode): nunca va a
+    // llegar un evento de auth real, así que no tiene sentido escucharlos.
+    if (Env.offlineMode) return;
     // supabase_flutter ya detectó y procesó el deep link
     // io.supabase.flutter://login-callback/ (detectSessionInUri en
     // Supabase.initialize); acá solo distinguimos DE CUÁL de los dos flujos
@@ -109,9 +127,14 @@ class _PartyCardGameAppState extends State<PartyCardGameApp> {
         textTheme: GoogleFonts.poppinsTextTheme(),
       ),
       // Sin sesión activa, no se puede usar la app: AuthGate muestra
-      // LoginScreen en vez de GameShell hasta que haya una.
+      // LoginScreen en vez de GameShell hasta que haya una. En modo offline
+      // (ver Env.offlineMode) se salta AuthGate por completo y se entra
+      // directo a GameShell con un userId fijo, sin pedir login — a
+      // propósito para compilar un APK de prueba sin backend real.
       home: Scaffold(
-        body: AuthGate(authService: _authService),
+        body: Env.offlineMode
+            ? const GameShell(userId: 'offline-local')
+            : AuthGate(authService: _authService),
       ),
     );
   }

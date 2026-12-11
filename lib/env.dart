@@ -19,6 +19,15 @@ class Env {
     defaultValue: '',
   );
 
+  /// Modo 100% local, sin backend: la app no exige login (entra directo a
+  /// `GameShell`) y no depende de credenciales reales de Supabase. Pensado
+  /// para compilar un APK de prueba sin pasarle `SUPABASE_URL`/
+  /// `SUPABASE_ANON_KEY` reales — se activa con
+  /// `--dart-define=OFFLINE_MODE=true`. En `false` (el default, y lo que
+  /// usa cualquier build que no pase ese define) la app funciona exactamente
+  /// igual que antes: login obligatorio y Supabase real.
+  static const bool offlineMode = bool.fromEnvironment('OFFLINE_MODE');
+
   /// Lanza una excepción clara si falta alguna variable requerida. Debe
   /// llamarse al inicio de `main()`, antes de usar cualquier valor de [Env],
   /// para detectar de inmediato un `--dart-define` olvidado en vez de fallar
